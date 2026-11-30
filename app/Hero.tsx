@@ -12,8 +12,8 @@ export function Hero() {
                <H1>and rock climber.</H1>
             </div>
             <span className="text-foreground-muted mt-6 hidden max-w-sm text-xl md:block">
-               Based in Salt Lake City, building iFixit&apos;s storefront &
-               tooling. Cal Poly CS, &apos;22.
+               Based in Salt Lake City, building for Nordic Naturals. Cal Poly
+               CS, &apos;22.
             </span>
          </div>
          <div className="relative h-[200px] w-[200px] overflow-hidden rounded-full lg:h-[375px] lg:w-[375px]">
@@ -25,8 +25,8 @@ export function Hero() {
             />
          </div>
          <span className="text-foreground-muted max-w-xs px-4 md:hidden">
-            Based in Salt Lake City, building iFixit&apos;s storefront &
-            tooling. Cal Poly CS, &apos;22.
+            Based in Salt Lake City, building for Nordic Naturals. Cal Poly CS,
+            &apos;22.
          </span>
       </div>
    );

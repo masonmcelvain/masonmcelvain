@@ -1,0 +1,21 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"h2"> & {
+   as: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+};
+
+const { as: Tag, id, ...rest } = Astro.props;
+---
+
+{id ? (
+   <Tag id={id} {...rest}>
+      <a href={`#${id}`} class="not-prose no-underline hover:underline">
+         <slot />
+      </a>
+   </Tag>
+) : (
+   <Tag {...rest}>
+      <slot />
+   </Tag>
+)}

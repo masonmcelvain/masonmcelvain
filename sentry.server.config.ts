@@ -1,6 +1,6 @@
-import * as Sentry from "@sentry/nextjs";
+import * as Sentry from "@sentry/astro";
 
 Sentry.init({
-   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+   dsn: import.meta.env.PUBLIC_SENTRY_DSN,
    tracesSampleRate: 1,
 });

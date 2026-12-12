@@ -1,0 +1,17 @@
+---
+import type { Project } from "@/data/projects";
+import ProjectCard from "./ProjectCard.astro";
+
+type Props = { projects: Project[] };
+const { projects } = Astro.props;
+---
+
+{projects.length > 0 && (
+   <div class="grid grid-cols-[repeat(1,1fr)] gap-8 lg:grid-cols-[repeat(4,1fr)]">
+      {projects.map((project) => (
+         <div class="col-span-1 lg:col-span-2 lg:last:odd:col-start-2 lg:last:odd:col-end-4">
+            <ProjectCard {...project} />
+         </div>
+      ))}
+   </div>
+)}

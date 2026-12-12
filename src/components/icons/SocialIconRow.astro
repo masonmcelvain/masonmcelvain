@@ -1,0 +1,37 @@
+---
+import { Image } from "astro:assets";
+import MountainProjectLogo from "@/assets/images/mountain-project-logo.png";
+import { cn } from "@/lib/utils";
+import { EnvelopeIcon } from "./EnvelopeIcon";
+import { GithubIcon } from "./GithubIcon";
+import { YouTubeIcon } from "./YouTubeIcon";
+
+type Props = { class?: string };
+const { class: className } = Astro.props;
+---
+
+<div class={cn("flex items-center gap-8", className)}>
+   <EnvelopeIcon />
+   <GithubIcon
+      ariaLabel="Mason's GitHub profile"
+      url="https://github.com/masonmcelvain"
+   />
+   <YouTubeIcon />
+   <a
+      aria-label="Mason's Mountain Project profile"
+      href="https://www.mountainproject.com/user/201271324/mason-mcelvain"
+      target="_blank"
+      rel="noopener"
+   >
+      <div class="opacity-100 transition-opacity duration-300 hover:opacity-100 not-dark:lg:opacity-30 dark:hover:opacity-70">
+         <Image
+            alt="Mason on Mountain Project"
+            src={MountainProjectLogo}
+            width={31}
+            height={31}
+            densities={[1, 2]}
+            loading="eager"
+         />
+      </div>
+   </a>
+</div>

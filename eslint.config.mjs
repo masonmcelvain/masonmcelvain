@@ -1,28 +1,46 @@
 import js from "@eslint/js";
 import typescriptEslint from "@typescript-eslint/eslint-plugin";
-import nextPlugin from "eslint-config-next";
+import typescriptParser from "@typescript-eslint/parser";
+import astro from "eslint-plugin-astro";
 import jsxA11y from "eslint-plugin-jsx-a11y";
+import reactHooks from "eslint-plugin-react-hooks";
 import prettierConfig from "eslint-config-prettier";
+import globals from "globals";
 
 const config = [
-   js.configs.recommended,
    {
       ignores: [
          "**/node_modules/*",
-         "**/.next/*",
+         "dist/*",
+         ".astro/*",
+         ".cloudflare/*",
          ".husky/*",
+         ".tmp/*",
          "**/pnpm-lock.yaml",
-         "next-env.d.ts",
       ],
    },
-   ...nextPlugin,
+   js.configs.recommended,
    {
-      // eslint-config-next already registers the @typescript-eslint plugin and
-      // TypeScript parser for these files, so we only layer on the recommended
-      // rules here. Re-registering the plugin would redefine it and error.
-      files: ["**/*.ts", "**/*.tsx"],
+      languageOptions: {
+         globals: { ...globals.browser, ...globals.node },
+      },
+   },
+   {
+      files: ["**/*.ts", "**/*.tsx", "**/*.mts"],
+      languageOptions: {
+         parser: typescriptParser,
+         parserOptions: {
+            ecmaFeatures: { jsx: true },
+         },
+      },
+      plugins: {
+         "@typescript-eslint": typescriptEslint,
+      },
       rules: {
          ...typescriptEslint.configs.recommended.rules,
+         // TypeScript handles undefined identifiers (and knows about types
+         // like ImageMetadata that ESLint's no-undef doesn't).
+         "no-undef": "off",
          "@typescript-eslint/no-unused-vars": [
             "warn",
             {
@@ -36,8 +54,24 @@ const config = [
       },
    },
    {
+      files: ["**/*.tsx"],
+      plugins: { "react-hooks": reactHooks },
+      rules: reactHooks.configs.recommended.rules,
+   },
+   ...astro.configs.recommended,
+   {
+      // Astro files are type-checked by `astro check`.
+      files: ["**/*.astro"],
+      rules: { "no-undef": "off" },
+   },
+   ...astro.configs["jsx-a11y-recommended"],
+   {
+      files: ["**/*.tsx"],
+      plugins: { "jsx-a11y": jsxA11y },
+      rules: jsxA11y.flatConfigs.recommended.rules,
+   },
+   {
       rules: {
-         ...jsxA11y.flatConfigs.recommended.rules,
          "arrow-parens": ["error", "always"],
          "arrow-spacing": [
             "error",

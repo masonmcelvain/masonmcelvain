@@ -2,7 +2,21 @@ allowBuilds:
   "@sentry/cli": true
   esbuild: true
   sharp: true
+  workerd: true
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
-  # Renovate security update: next@16.2.11 || 16.3.6 || 16.3.8 || 16.4.1 || 16.4.5
-  - next@16.2.11 || 16.3.6 || 16.3.8 || 16.4.1 || 16.4.5
+  # TEMPORARY (added 2026-12-12 for the Astro migration): Astro 7.5 and
+  # @astrojs/cloudflare 15 are the first releases built on the cf CLI, which
+  # went GA on 2026-12-08, so they and their toolchain are all younger than
+  # the 7-day window. Remove these entries after 2026-12-19.
+  - astro
+  - cf
+  - "@astrojs/*"
+  - "@cloudflare/*"
+  - workerd
+  - miniflare
+  - vite
+  - shiki
+  - "@shikijs/*"
+  - tinyexec
+  - "@napi-rs/wasm-runtime"

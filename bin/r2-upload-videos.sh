@@ -54,7 +54,8 @@ for f in "$UPLOAD_DIR"/*.{mov,mp4}; do
   esac
 
   echo "Uploading to R2..."
-  pnpx wrangler r2 object put "$BUCKET/$REMOTE_DIR/${filename}.mp4" --file "$output" --remote
+  pnpm exec cf r2 objects put "$REMOTE_DIR/${filename}.mp4" \
+    --bucket-name "$BUCKET" --file "$output" --content-type video/mp4
 
   # Clean up temp file only
   rm "$output"

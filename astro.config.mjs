@@ -29,6 +29,15 @@ export default defineConfig({
          project: "masonmcelvain",
          authToken: process.env.SENTRY_AUTH_TOKEN,
          telemetry: false,
+         sourcemaps: {
+            // The Cloudflare adapter writes its build output here, not to
+            // dist/, where Sentry looks by default.
+            assets: [".cloudflare/output/v1/workers/default/**/*"],
+            // Keep client maps out of the public static assets.
+            filesToDeleteAfterUpload: [
+               ".cloudflare/output/v1/workers/default/assets/**/*.map",
+            ],
+         },
       }),
    ],
    vite: {

@@ -34,18 +34,18 @@ bin/                Node scripts (email draft/preview, R2 video upload)
 
 ## Before the first deploy (Mason)
 
-1. **Cloudflare API token** for CI: Workers Scripts edit plus account read. Add GitHub repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The deploy workflow skips itself until the token exists.
-2. **Resend secrets:** add GitHub repo secrets `RESEND_API_KEY` and `RESEND_AUDIENCE_ID` (the same values as in Vercel). CI uploads them with each deploy. For local dev, copy `.dev.vars.example` to `.dev.vars`.
-3. **Sentry (optional):** add a `SENTRY_AUTH_TOKEN` GitHub secret for source map uploads.
-4. **Image Transformations:** in the Cloudflare dashboard, open the `masonmcelvain.com` zone, then Images → Transformations, and enable it. The R2 media host is on the same zone, so no extra origin setup is needed. If you'd rather not enable it, set `USE_TRANSFORMATIONS = false` in `src/pages/[legacyPrefix]/image.ts` and return `mediaUrl(src)` from `emailImageUrl()` in `src/email/components.tsx`.
-5. **Temporary pnpm exclusions:** `pnpm-workspace.yaml` has temporary `minimumReleaseAgeExclude` entries, because Astro 7.5, the Cloudflare adapter 15 and `cf` are days old. Remove them after 2026-12-19.
+1. **Resend secrets:** for local dev, copy `.dev.vars.example` to `.dev.vars` and fill in `RESEND_API_KEY` and `RESEND_AUDIENCE_ID` (the same values as in Vercel). The first deploy uploads them to the Worker, and later deploys keep them.
+2. **Image Transformations:** in the Cloudflare dashboard, open the `masonmcelvain.com` zone, then Images → Transformations, and enable it. The R2 media host is on the same zone, so no extra origin setup is needed. If you'd rather not enable it, set `USE_TRANSFORMATIONS = false` in `src/pages/[legacyPrefix]/image.ts` and return `mediaUrl(src)` from `emailImageUrl()` in `src/email/components.tsx`.
+3. **Temporary pnpm exclusions:** `pnpm-workspace.yaml` has temporary `minimumReleaseAgeExclude` entries, because Astro 7.5, the Cloudflare adapter 15 and `cf` are days old. Remove them after 2026-12-19.
 
 ## Deploy and check on workers.dev
+
+The first deploy is manual. It creates the Worker and uploads its secrets:
 
 ```sh
 pnpm exec cf auth login
 pnpm build
-pnpm exec cf deploy --prebuilt --secrets-file .dev.vars   # or push to main once CI secrets exist
+pnpm exec cf deploy --prebuilt --secrets-file .dev.vars
 ```
 
 Check the `*.workers.dev` URL:
@@ -56,6 +56,23 @@ Check the `*.workers.dev` URL:
 - [ ] Carousel, videos, TOC, and the j/k/g/G shortcuts work.
 - [ ] Newsletter signup with a test address shows up in Resend. Delete it afterwards.
 - [ ] Old email image URL: `/_next/image?url=https%3A%2F%2Fmedia.masonmcelvain.com%2Fblog%2Fsummer-26%2Fbryce.jpeg&w=1200&q=75` returns a 301. The transformation target only works on the real domain.
+
+## Connect Workers Builds
+
+Workers Builds deploys `main` and builds a Preview for each branch, like usehop. Set it up before merging this branch. In the dashboard, open the `masonmcelvain` Worker, then Settings → Builds, and connect the GitHub repo:
+
+- **Branch:** `main`
+- **Build command:** empty
+- **Deploy command:** `pnpm run deploy`
+- **Build cache:** enabled. It keeps `node_modules/.astro`, so builds don't download and resize every R2 image again.
+- **Build variables and secrets:** `SENTRY_AUTH_TOKEN` as a secret, for source map uploads
+- **Preview builds:** enabled, with preview command `pnpm exec cf previews deploy`
+
+Previews don't inherit production secrets, so newsletter signup fails on a Preview URL unless you add `RESEND_*` in the Worker's Preview settings. Leaving them out keeps test signups out of the real audience.
+
+Check that the first `main` build still lists both secrets with `pnpm exec cf workers secrets list masonmcelvain`. The first PR build will show whether `cf previews deploy` runs `astro build` on its own.
+
+After the merge, delete the GitHub secrets the old deploy workflow used: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `RESEND_API_KEY`, `RESEND_AUDIENCE_ID` and `SENTRY_AUTH_TOKEN`.
 
 ## Cutover (production)
 
@@ -77,11 +94,11 @@ The zone's DNS still points at Vercel: the apex is a DNS-only `A` record to `216
 
    `curl -I 'https://www.masonmcelvain.com/blog?x=1'` should return a 301 to `https://masonmcelvain.com/blog?x=1` with `server: cloudflare`.
 
-2. **Attach the apex.** Deploying with `domains` set fails with code 100117 ("already has externally managed DNS records") while the Vercel `A` record exists. The Worker still uploads, but the domain isn't attached. So uncomment `domains: ["masonmcelvain.com"]` in `cloudflare.config.ts` and get that commit onto `main`, so later CI deploys keep it. Then delete the record and deploy right away. The apex is down between the two.
+2. **Attach the apex.** Deploying with `domains` set fails with code 100117 ("already has externally managed DNS records") while the Vercel `A` record exists. The Worker still uploads, but the domain isn't attached. So uncomment `domains: ["masonmcelvain.com"]` in `cloudflare.config.ts` and get that commit onto `main`, so later builds keep it. Its build fails to attach the domain for this reason. Then delete the record and deploy right away. The apex is down between the two.
 
    ```sh
    pnpm exec cf dns records delete <apex-a-record-id> --zone masonmcelvain.com --force
-   gh workflow run deploy.yml   # or: pnpm build && pnpm exec cf deploy --prebuilt --secrets-file .dev.vars
+   pnpm run deploy   # or retry the latest main build in the dashboard
    ```
 
    `cf dns records delete` needs `--force` when it isn't run in an interactive terminal.
@@ -94,6 +111,7 @@ The zone's DNS still points at Vercel: the apex is a DNS-only `A` record to `216
 
 4. Re-run the checklist on `https://masonmcelvain.com`, including the old email image URL and a `/cdn-cgi/image/...` URL.
 5. Remove the domains from the Vercel project. Keep that project for about a week as a rollback, then delete it. Removing it also stops the failing Vercel check on PRs, and leaves the repo's `Production` and `Preview` GitHub environments behind to delete.
+6. Set `workersDev: false` in `cloudflare.config.ts`, so the site isn't also served at `masonmcelvain.<subdomain>.workers.dev`. Preview URLs stay on because `previewUrls` is set explicitly.
 
 Leave the email records (MX, SPF, DMARC, Resend DKIM, `send.`) and the `media` R2 record alone.
 

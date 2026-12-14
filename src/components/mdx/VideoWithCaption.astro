@@ -1,0 +1,13 @@
+---
+import { VideoWithCaption as Video } from "@/components/VideoWithCaption";
+
+type Props = {
+   src: string;
+   poster: string;
+   caption: string;
+   landscape?: boolean;
+   muted?: boolean;
+};
+---
+
+<Video client:visible {...Astro.props} />

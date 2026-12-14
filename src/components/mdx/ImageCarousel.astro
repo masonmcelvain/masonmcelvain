@@ -1,0 +1,33 @@
+---
+import { ImageCarousel as Carousel } from "@/components/ImageCarousel";
+import { getContentImage } from "@/lib/content-image";
+
+type Props = {
+   images: {
+      src: string;
+      orientation: "portrait" | "landscape";
+      caption?: string;
+   }[];
+   alt?: string;
+   caption?: string;
+   priority?: boolean;
+};
+
+const { images, alt, caption, priority } = Astro.props;
+const optimized = await Promise.all(
+   images.map(async (img) => ({
+      ...(await getContentImage(img.src)),
+      key: img.src,
+      orientation: img.orientation,
+      caption: img.caption,
+   })),
+);
+---
+
+<Carousel
+   client:visible
+   images={optimized}
+   alt={alt}
+   caption={caption}
+   priority={priority}
+/>

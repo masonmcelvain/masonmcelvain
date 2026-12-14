@@ -1,0 +1,17 @@
+---
+import HomeLink from "./HomeLink.astro";
+import SocialIconRow from "./icons/SocialIconRow.astro";
+---
+
+<header class="mb-8 flex items-center justify-between px-0 md:px-8">
+   <HomeLink />
+   <div class="flex space-x-8 text-xl">
+      <a
+         href="/blog"
+         class="text-foreground bg-[image:var(--rainbow)] bg-[length:0%_3px] bg-bottom bg-no-repeat font-semibold transition-[background-size] duration-300 hover:bg-[length:100%_3px]"
+      >
+         Blog
+      </a>
+      <SocialIconRow class="hidden sm:flex" />
+   </div>
+</header>

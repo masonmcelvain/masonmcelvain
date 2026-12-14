@@ -1,0 +1,19 @@
+---
+import projects from "@/data/projects";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Collage from "@/components/Collage.astro";
+import Hero from "@/components/Hero.astro";
+import SocialIconRow from "@/components/icons/SocialIconRow.astro";
+import ProjectGrid from "@/components/ProjectGrid.astro";
+---
+
+<BaseLayout title="Mason McElvain - Home">
+   <main class="flex flex-col space-y-8">
+      <Hero />
+      <SocialIconRow class="mb-12 self-center md:hidden" />
+      <h2 class="mb-12 text-center">Me on the web</h2>
+      <ProjectGrid projects={projects} />
+      <hr aria-orientation="horizontal" class="border-border my-16" />
+      <Collage />
+   </main>
+</BaseLayout>

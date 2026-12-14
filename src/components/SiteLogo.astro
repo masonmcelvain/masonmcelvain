@@ -1,0 +1,29 @@
+---
+// The site shows one of 21 logos at random on every page view, and the
+// header and footer always match. Pages are static now, so the pick happens
+// in the browser. The inline script runs right after the <img> is parsed,
+// before first paint, so there's no flash of a different logo.
+---
+
+<img
+   data-site-logo
+   alt="Website logo"
+   width="128"
+   height="128"
+   style="width: 100%; height: auto"
+/>
+<script is:inline>
+   (function (img) {
+      window.__siteLogo ??= Math.floor(Math.random() * 21) + 1;
+      img.src = "/images/logos/logo-" + window.__siteLogo + ".webp";
+   })(document.currentScript.previousElementSibling);
+</script>
+<noscript>
+   <img
+      src="/images/logos/logo-1.webp"
+      alt="Website logo"
+      width="128"
+      height="128"
+      style="width: 100%; height: auto"
+   />
+</noscript>

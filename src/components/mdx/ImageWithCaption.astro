@@ -1,0 +1,39 @@
+---
+import { getContentImage } from "@/lib/content-image";
+
+type Props = {
+   src: string;
+   alt?: string;
+   caption: string;
+   // Kept so existing MDX validates. The aspect ratio now comes from the
+   // image's real dimensions, read at build time.
+   landscape?: boolean;
+   priority?: boolean;
+};
+
+const { src, alt, caption, priority = false } = Astro.props;
+const image = await getContentImage(src);
+---
+
+<figure class="my-8">
+   <div
+      class="not-prose relative w-full max-w-full overflow-hidden rounded-lg sm:mx-auto sm:max-h-[85vh] sm:w-auto"
+      style={{ aspectRatio: `${image.width}/${image.height}` }}
+   >
+      <img
+         src={image.src}
+         srcset={image.srcset}
+         sizes={image.sizes}
+         width={image.width}
+         height={image.height}
+         alt={alt ?? caption}
+         loading={priority ? "eager" : "lazy"}
+         fetchpriority={priority ? "high" : undefined}
+         decoding="async"
+         class="absolute inset-0 h-full w-full object-contain"
+      />
+   </div>
+   <figcaption class="text-foreground-subtle mt-2 text-center text-sm">
+      {caption}
+   </figcaption>
+</figure>

@@ -1,0 +1,51 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import { formatPostDate } from "@/lib/dates";
+import { mediaUrl } from "@/lib/media";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const posts = (await getCollection("posts")).sort((a, b) =>
+   a.data.date < b.data.date ? 1 : -1,
+);
+---
+
+<BaseLayout title="Mason's blog">
+   <main>
+      <h1>Mason&apos;s blog</h1>
+      <ul class="mt-8 space-y-6">
+         {posts.map((post) => (
+            <li>
+               <a
+                  href={`/blog/${post.id}`}
+                  class="group border-border hover:border-border-hover flex flex-col rounded-lg border transition-colors duration-300 sm:flex-row sm:items-center"
+               >
+                  <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-tl-lg rounded-tr-lg sm:w-48 sm:rounded-tr-none sm:rounded-bl-lg">
+                     <Image
+                        src={mediaUrl(post.data.image)}
+                        alt={post.data.imageAlt}
+                        inferSize
+                        widths={[384, 640, 828, 1080]}
+                        sizes="(max-width: 640px) 100vw, 192px"
+                        class="absolute inset-0 h-full w-full object-cover"
+                     />
+                  </div>
+                  <div class="flex-1 p-4">
+                     <h2 class="text-foreground text-xl font-semibold">
+                        {post.data.title}
+                     </h2>
+                     <time class="text-foreground-subtle mt-1 block text-sm">
+                        {formatPostDate(post.data.date)}
+                     </time>
+                     {post.data.description && (
+                        <p class="text-foreground-muted mt-2">
+                           {post.data.description}
+                        </p>
+                     )}
+                  </div>
+               </a>
+            </li>
+         ))}
+      </ul>
+   </main>
+</BaseLayout>

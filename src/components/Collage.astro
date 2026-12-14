@@ -1,0 +1,107 @@
+---
+import { Image } from "astro:assets";
+import Anacapa from "@/assets/images/anacapa.jpg";
+import BarefootMason from "@/assets/images/barefoot-mason.jpg";
+import GlacierMason from "@/assets/images/glacier-mason.jpg";
+import IcelandMason from "@/assets/images/iceland-mason.jpg";
+import Kelp from "@/assets/images/kelp.jpg";
+import LifeguardMason from "@/assets/images/lifeguard-mason.jpg";
+import Scorpion from "@/assets/images/scorpion.jpg";
+import StackedMason from "@/assets/images/stacked-mason.jpg";
+import Surf from "@/assets/images/surf.jpg";
+import WhaleShark from "@/assets/images/whale-shark.jpg";
+import BellsCanyon from "@/assets/images/bells.jpg";
+import CastleValley from "@/assets/images/castle.jpg";
+import IndianCreek from "@/assets/images/creek.jpg";
+import DevilsTower from "@/assets/images/devilstower.jpg";
+import Flower from "@/assets/images/flower.jpg";
+import LaSals from "@/assets/images/lasals.jpg";
+import LittleCottonwood from "@/assets/images/llc.jpg";
+import LonePeak from "@/assets/images/lonepeak.jpg";
+import Potatoe from "@/assets/images/potatoe.jpg";
+import RedRocks from "@/assets/images/redrocks.jpg";
+import RrgDanny from "@/assets/images/rrg-danny.jpg";
+import RrgElliott from "@/assets/images/rrg-elliott.jpg";
+import TennisCody from "@/assets/images/tennis.jpg";
+import Tower from "@/assets/images/tower.jpg";
+import Tree from "@/assets/images/tree.jpg";
+import Trout from "@/assets/images/trout.jpg";
+import WhiteLines from "@/assets/images/whitelines.jpg";
+
+type CollageImage = {
+   src: ImageMetadata;
+   alt: string;
+   title?: string;
+};
+
+const images: CollageImage[] = [
+   { src: BellsCanyon, alt: "Arm and Hammer, Bells Canyon" },
+   { src: CastleValley, alt: "The Rectory, Castle Valley" },
+   { src: IndianCreek, alt: "Way Rambo, Indian Creek" },
+   { src: DevilsTower, alt: "El Matador, Devil's Tower" },
+   { src: Flower, alt: "Roadside sunflower, Sandy" },
+   { src: LaSals, alt: "La Sals" },
+   { src: LittleCottonwood, alt: "Little Cottonwood Canyon" },
+   { src: LonePeak, alt: "Jolly Green Giant, Lone Peak" },
+   { src: Potatoe, alt: "Potatoe cat" },
+   { src: RedRocks, alt: "Epinephrine, Red Rocks" },
+   { src: RrgDanny, alt: "Shady Grove, Red River Gorge" },
+   { src: RrgElliott, alt: "Shady Grove, Red River Gorge" },
+   { src: TennisCody, alt: "Tennis pros, Cornville" },
+   { src: Tower, alt: "Atop Washer Woman tower, Moab" },
+   {
+      src: Tree,
+      alt: "A big tree, near Mammoth Lakes",
+      title: "Near Mammoth Lakes",
+   },
+   {
+      src: Trout,
+      alt: "Trout fishing the Walker River, Eastern Sierra",
+      title: "Walker River, Eastern Sierra",
+   },
+   { src: WhiteLines, alt: "White Lines, Donner Pass" },
+   { src: Kelp, alt: "Kelp forest, Carpinteria", title: "Carpinteria" },
+   { src: LifeguardMason, alt: "Lifeguarding, Sycamore Cove" },
+   { src: IcelandMason, alt: "Icelandic cave" },
+   { src: Surf, alt: "Silver Strand, Oxnard" },
+   { src: StackedMason, alt: "Iceland, illustration by Wyatt McLean" },
+   { src: GlacierMason, alt: "Icelandic glacier" },
+   { src: Anacapa, alt: "Anacapa arch rock" },
+   {
+      src: Scorpion,
+      alt: "Scorpion, Baja California",
+      title: "Baja California",
+   },
+   {
+      src: WhaleShark,
+      alt: "Whale shark, Baja California",
+      title: "Baja California",
+   },
+   { src: BarefootMason, alt: "West of Capitol Reef" },
+];
+---
+
+<div>
+   <h2 class="mb-16 w-full text-center text-3xl font-bold">Me in the wild</h2>
+   <div class="columns-1 gap-2 sm:columns-2 lg:columns-3">
+      {images.map((image) => (
+         <label class="relative inline-block break-inside-avoid">
+            <input type="checkbox" class="peer sr-only" />
+            <Image
+               src={image.src}
+               alt={image.alt}
+               style={{ width: "100%", height: "auto", display: "block" }}
+               widths={[384, 640, 828, 1080]}
+               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+               title={image.title ?? image.alt}
+            />
+            <div class="pointer-events-none absolute right-0 bottom-0 left-0 bg-black/75 px-3 py-2 text-sm text-white opacity-0 transition-opacity duration-300 peer-checked:opacity-100 md:peer-checked:opacity-0 md:hover:opacity-100">
+               {image.title ?? image.alt}
+            </div>
+         </label>
+      ))}
+   </div>
+   <h2 class="mt-16 w-full text-center text-3xl font-bold">
+      See you out there!
+   </h2>
+</div>

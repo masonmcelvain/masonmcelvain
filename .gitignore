@@ -1,18 +1,20 @@
 # dependencies
 /node_modules
 
+# build output
+/dist/
+/.astro/
+/.cloudflare/
+
+# local secrets
 .env.local
-
-# next.js
-/.next/
-next-env.d.ts
-
-# typescript
-/tsconfig.tsbuildinfo
+.dev.vars*
+.secrets*
 
 /.tmp/
 
 # Sentry Config File
 .env.sentry-build-plugin
-.vercel
 .env*
+
+!.dev.vars.example

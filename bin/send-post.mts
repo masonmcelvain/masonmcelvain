@@ -1,7 +1,7 @@
 import { Resend } from "resend";
-import { RESEND_API_KEY, RESEND_AUDIENCE_ID } from "@/config/env";
-import { EMAIL_FROM, EMAIL_REPLY_TO } from "@/lib/email/constants";
-import { renderPostEmail } from "@/lib/email/render";
+import { RESEND_API_KEY, RESEND_AUDIENCE_ID } from "@/email/env";
+import { EMAIL_FROM, EMAIL_REPLY_TO } from "@/email/constants";
+import { renderPostEmail } from "@/email/render";
 
 async function main() {
    const slug = process.argv[2];

@@ -1,0 +1,35 @@
+---
+import { Image } from "astro:assets";
+import Ramen from "@/assets/images/ramen.jpg";
+
+const h1Class = "text-2xl/8 sm:text-3xl/9 md:text-4xl/9 lg:text-5xl/9";
+---
+
+<div class="flex w-full flex-col items-center justify-between space-y-8 px-4 md:flex-row md:space-y-0">
+   <div class="flex flex-col">
+      <div class="flex flex-col md:space-y-2 lg:space-y-4">
+         <h1 class={h1Class}>Hi, I&apos;m Mason.</h1>
+         <h1 class={h1Class}>Full stack developer</h1>
+         <h1 class={h1Class}>and rock climber.</h1>
+      </div>
+      <span class="text-foreground-muted mt-6 hidden max-w-sm text-xl md:block">
+         Based in Salt Lake City, building for Nordic Naturals. Cal Poly CS,
+         &apos;22.
+      </span>
+   </div>
+   <div class="relative h-[200px] w-[200px] overflow-hidden rounded-full lg:h-[375px] lg:w-[375px]">
+      <Image
+         src={Ramen}
+         alt="Enjoying ramen at Lone Peak"
+         title="Enjoying ramen at Lone Peak"
+         widths={[200, 375, 400, 750]}
+         sizes="(min-width: 1024px) 375px, 200px"
+         loading="eager"
+         fetchpriority="high"
+      />
+   </div>
+   <span class="text-foreground-muted max-w-xs px-4 md:hidden">
+      Based in Salt Lake City, building for Nordic Naturals. Cal Poly CS,
+      &apos;22.
+   </span>
+</div>

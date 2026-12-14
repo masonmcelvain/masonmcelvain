@@ -14,11 +14,8 @@ export default defineConfig({
          // slash, matching the URLs the Next.js site used.
          htmlHandling: "auto-trailing-slash",
       },
-      // Cutover step: uncomment once the Worker has been checked on its
-      // workers.dev URL. Attaching fails while the Vercel A record exists, so
-      // delete it right before deploying (MIGRATION.md, Cutover). www gets a
-      // redirect rule to the apex instead of serving the site itself.
-      // domains: ["masonmcelvain.com"],
+      // www gets a redirect rule to the apex instead of serving the site.
+      domains: ["masonmcelvain.com"],
       workersDev: true,
       // Workers Builds serves branch Previews on workers.dev. This defaults to
       // workersDev, so set it explicitly to keep Previews if workers.dev is

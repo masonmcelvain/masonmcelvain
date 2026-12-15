@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import { formatPostDate } from "@/lib/dates";
+import { mediaUrl } from "@/lib/media";
 import { TableOfContents } from "@/components/TableOfContents";
 import { mdxComponents } from "@/components/mdx";
 import ImageWithCaption from "@/components/mdx/ImageWithCaption.astro";
@@ -18,7 +19,12 @@ const toc = headings
    .map(({ slug, text, depth }) => ({ id: slug, text, depth }));
 ---
 
-<BaseLayout title={post.data.title} description={post.data.description}>
+<BaseLayout
+   title={post.data.title}
+   description={post.data.description}
+   image={{ src: mediaUrl(post.data.image), alt: post.data.imageAlt }}
+   publishedDate={post.data.date}
+>
    <article>
       <header class="mb-8">
          <h1>{post.data.title}</h1>

@@ -18,7 +18,8 @@ async function main() {
 
    const resend = new Resend(RESEND_API_KEY);
    const { data, error } = await resend.broadcasts.create({
-      audienceId: RESEND_AUDIENCE_ID,
+      // Audience IDs carried over as segment IDs; see src/actions/index.ts.
+      segmentId: RESEND_AUDIENCE_ID,
       from: EMAIL_FROM,
       replyTo: EMAIL_REPLY_TO,
       subject: rendered.subject,

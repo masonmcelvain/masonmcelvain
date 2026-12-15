@@ -21,7 +21,9 @@ export const server = {
             const resend = new Resend(RESEND_API_KEY);
             const { error } = await resend.contacts.create({
                email,
-               audienceId: RESEND_AUDIENCE_ID,
+               // Resend turned audiences into segments and kept their IDs, so
+               // RESEND_AUDIENCE_ID is the newsletter segment's ID.
+               segments: [{ id: RESEND_AUDIENCE_ID }],
                unsubscribed: false,
             });
 

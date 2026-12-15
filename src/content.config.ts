@@ -8,8 +8,8 @@ const posts = defineCollection({
    loader: glob({ pattern: "*.mdx", base: "./src/content/posts" }),
    schema: z.object({
       title: z.string(),
-      // YYYY-MM-DD string, sorted lexically.
-      date: z.string(),
+      // Written YYYY-MM-DD in frontmatter, which parses as UTC midnight.
+      date: z.coerce.date(),
       description: z.string().optional(),
       // Path under https://media.masonmcelvain.com, e.g. /blog/x/y.jpg
       image: z.string(),

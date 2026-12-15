@@ -1,13 +1,11 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
-import { formatPostDate } from "@/lib/dates";
+import { byDateDescending, formatPostDate } from "@/lib/dates";
 import { mediaUrl } from "@/lib/media";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
-const posts = (await getCollection("posts")).sort((a, b) =>
-   a.data.date < b.data.date ? 1 : -1,
-);
+const posts = (await getCollection("posts")).sort(byDateDescending);
 ---
 
 <BaseLayout title="Mason's blog" description="Posts by Mason McElvain.">

@@ -1,6 +1,6 @@
 ---
 import "@/styles/global.css";
-import { getImage } from "astro:assets";
+import { Font, getImage } from "astro:assets";
 import DefaultShareImage from "@/assets/images/ramen.jpg";
 import KeyboardShortcutsLegend from "@/components/KeyboardShortcutsLegend.astro";
 import Footer from "@/components/Footer.astro";
@@ -11,8 +11,8 @@ type Props = {
    description?: string;
    /** Link preview image: an imported asset or a remote URL. */
    image?: { src: ImageMetadata | string; alt: string };
-   /** Set for blog posts. A YYYY-MM-DD date. */
-   publishedDate?: string;
+   /** Set for blog posts. */
+   publishedDate?: Date;
    /** Keep the page out of search results and the canonical URL list. */
    noindex?: boolean;
 };
@@ -82,7 +82,10 @@ const shareImageUrl = new URL(shareImage.src, Astro.site);
       <meta property="og:image:height" content="630" />
       <meta property="og:image:alt" content={image.alt} />
       {publishedDate && (
-         <meta property="article:published_time" content={publishedDate} />
+         <meta
+            property="article:published_time"
+            content={publishedDate.toISOString().slice(0, 10)}
+         />
       )}
       <meta name="twitter:card" content="summary_large_image" />
       <meta
@@ -95,6 +98,9 @@ const shareImageUrl = new URL(shareImage.src, Astro.site);
          media="(prefers-color-scheme: dark)"
          content="#030712"
       />
+      <Font cssVariable="--font-hanken" />
+      <Font cssVariable="--font-bricolage" />
+      <Font cssVariable="--font-space-mono" />
       <link rel="icon" href="/favicon.ico" sizes="any" />
       <link rel="icon" href="/icon.svg" type="image/svg+xml" />
       <link rel="apple-touch-icon" href="/apple-icon.png" sizes="87x87" />

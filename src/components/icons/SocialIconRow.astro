@@ -2,28 +2,51 @@
 import { Image } from "astro:assets";
 import MountainProjectLogo from "@/assets/images/mountain-project-logo.png";
 import { cn } from "@/lib/utils";
-import { EnvelopeIcon } from "./EnvelopeIcon";
-import { GithubIcon } from "./GithubIcon";
-import { YouTubeIcon } from "./YouTubeIcon";
+import Icon, { type IconName } from "./Icon.astro";
 
 type Props = { class?: string };
 const { class: className } = Astro.props;
+
+const links: { icon: IconName; label: string; url: string; color: string }[] = [
+   {
+      icon: "envelope",
+      label: "Email Mason",
+      url: "mailto:masonmcelvain@gmail.com",
+      color: "#f15bb5",
+   },
+   {
+      icon: "github",
+      label: "Mason's GitHub profile",
+      url: "https://github.com/masonmcelvain",
+      color: "currentColor",
+   },
+   {
+      icon: "youtube",
+      label: "Mason's YouTube channel",
+      url: "https://www.youtube.com/@masonmcelvain",
+      color: "#ff0000",
+   },
+];
+
+const fadeClass =
+   "opacity-100 transition-opacity duration-300 hover:opacity-100 not-dark:lg:opacity-30 dark:hover:opacity-70";
 ---
 
 <div class={cn("flex items-center gap-8", className)}>
-   <EnvelopeIcon />
-   <GithubIcon
-      ariaLabel="Mason's GitHub profile"
-      url="https://github.com/masonmcelvain"
-   />
-   <YouTubeIcon />
+   {links.map(({ icon, label, url, color }) => (
+      <a aria-label={label} href={url} target="_blank" rel="noopener">
+         <div class={cn("text-foreground", fadeClass)}>
+            <Icon name={icon} class="h-8 w-8" style={{ color }} />
+         </div>
+      </a>
+   ))}
    <a
       aria-label="Mason's Mountain Project profile"
       href="https://www.mountainproject.com/user/201271324/mason-mcelvain"
       target="_blank"
       rel="noopener"
    >
-      <div class="opacity-100 transition-opacity duration-300 hover:opacity-100 not-dark:lg:opacity-30 dark:hover:opacity-70">
+      <div class={fadeClass}>
          <Image
             alt="Mason on Mountain Project"
             src={MountainProjectLogo}

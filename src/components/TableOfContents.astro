@@ -1,0 +1,146 @@
+---
+import Icon from "./icons/Icon.astro";
+
+export type TocEntry = {
+   id: string;
+   text: string;
+   depth: number;
+};
+
+type Props = { entries: TocEntry[] };
+
+const { entries } = Astro.props;
+const INDENT_CLASSES = ["", "pl-3", "pl-6"];
+const minDepth = Math.min(...entries.map((entry) => entry.depth));
+const indentClass = (depth: number) =>
+   INDENT_CLASSES[Math.min(depth - minDepth, INDENT_CLASSES.length - 1)];
+
+const headingClass =
+   "mb-2 text-xs font-medium tracking-wide text-foreground-muted uppercase";
+const panelClass =
+   "border-border bg-surface-elevated/90 rounded-lg border px-4 py-3 shadow-lg backdrop-blur-sm";
+---
+
+{entries.length > 0 && (
+   <>
+      {/* Wide screens: pinned in the left gutter, mirroring the keyboard
+          shortcuts legend on the right. */}
+      <nav
+         aria-label="Table of contents"
+         class="fixed top-1/2 left-4 z-40 hidden w-48 -translate-y-1/2 2xl:block"
+      >
+         <div class:list={["max-h-[70vh] overflow-y-auto", panelClass]}>
+            <p class={headingClass}>On this page</p>
+            <ul class="space-y-1.5 text-sm">
+               {entries.map((entry) => (
+                  <li class={indentClass(entry.depth)}>
+                     <a
+                        href={`#${entry.id}`}
+                        title={entry.text}
+                        data-toc-link={entry.id}
+                        class="text-foreground-subtle hover:text-foreground block truncate transition-colors"
+                     >
+                        {entry.text}
+                     </a>
+                  </li>
+               ))}
+            </ul>
+         </div>
+      </nav>
+
+      {/* Smaller screens: floating button that opens a popover menu. */}
+      <button
+         type="button"
+         popovertarget="toc-popover"
+         aria-label="Table of contents"
+         class="border-border bg-surface-elevated/90 text-foreground-muted fixed right-4 bottom-4 z-50 flex size-12 cursor-pointer items-center justify-center rounded-full border shadow-lg backdrop-blur-sm 2xl:hidden"
+      >
+         <Icon name="list-ul" />
+      </button>
+      <nav
+         id="toc-popover"
+         popover="auto"
+         aria-label="Table of contents"
+         class="border-border bg-surface-elevated/95 inset-auto right-4 bottom-20 m-0 max-h-[60vh] w-64 translate-y-2 overflow-y-auto rounded-lg border px-4 py-3 opacity-0 shadow-lg backdrop-blur-sm transition-[opacity,transform,overlay,display] duration-200 ease-out transition-discrete open:translate-y-0 open:opacity-100 motion-reduce:translate-y-0 motion-reduce:transition-none 2xl:hidden starting:open:translate-y-2 starting:open:opacity-0"
+      >
+         <p class={headingClass}>On this page</p>
+         <ul class="space-y-1.5 text-sm">
+            {entries.map((entry) => (
+               <li class={indentClass(entry.depth)}>
+                  <a
+                     href={`#${entry.id}`}
+                     title={entry.text}
+                     data-toc-link={entry.id}
+                     class="text-foreground-subtle hover:text-foreground block truncate transition-colors"
+                  >
+                     {entry.text}
+                  </a>
+               </li>
+            ))}
+         </ul>
+      </nav>
+   </>
+)}
+
+<script>
+   // Must exceed the headings' scroll-margin-top so a jumped-to heading
+   // registers as active.
+   const ACTIVE_OFFSET = 96;
+   const ACTIVE = ["font-medium", "text-blue-600", "dark:text-blue-400"];
+   const INACTIVE = ["text-foreground-subtle", "hover:text-foreground"];
+
+   const links = [
+      ...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"),
+   ];
+   const ids = [...new Set(links.map((link) => link.dataset.tocLink!))];
+   const headings = ids
+      .map((id) => document.getElementById(id))
+      .filter((heading) => heading !== null);
+   const popover = document.getElementById("toc-popover");
+
+   function currentHeadingId(): string | null {
+      const atBottom =
+         window.innerHeight + window.scrollY >=
+         document.documentElement.scrollHeight - 2;
+      if (atBottom) {
+         return ids.at(-1) ?? null;
+      }
+      let current: string | null = null;
+      for (const heading of headings) {
+         if (heading.getBoundingClientRect().top <= ACTIVE_OFFSET) {
+            current = heading.id;
+         }
+      }
+      return current;
+   }
+
+   let frame: number | null = null;
+   function update() {
+      frame = null;
+      const activeId = currentHeadingId();
+      for (const link of links) {
+         const active = link.dataset.tocLink === activeId;
+         link.classList.remove(...(active ? INACTIVE : ACTIVE));
+         link.classList.add(...(active ? ACTIVE : INACTIVE));
+         if (active) {
+            link.setAttribute("aria-current", "location");
+         } else {
+            link.removeAttribute("aria-current");
+         }
+      }
+   }
+   function scheduleUpdate() {
+      frame ??= requestAnimationFrame(update);
+   }
+
+   if (links.length > 0) {
+      update();
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+      popover?.addEventListener("click", (event) => {
+         if ((event.target as Element).closest("[data-toc-link]")) {
+            popover.hidePopover();
+         }
+      });
+   }
+</script>

@@ -47,8 +47,12 @@ const MAX_FRAME_VH = 0.85;
  * `sizes` for a post image frame with the given aspect ratio (width /
  * height). From sm up the frame is capped at 85vh tall, so a portrait image
  * is drawn much narrower than the column on a laptop. Where that cap applies
- * depends on the viewport height, which is written as media queries rather
- * than `min()`, so every browser parses it.
+ * depends on the viewport height, so it's written as media queries.
+ *
+ * `min(68.75rem, 85vh * ratio)` would say this more simply, but `min()` in
+ * `sizes` couldn't be tested in Firefox or Safari when this was written, and a
+ * browser skips an entry it can't parse. If those browsers are later verified
+ * to support it, these entries could switch to `min()`.
  */
 export function postImageSizes(aspectRatio: number) {
    const capped = `${+(MAX_FRAME_VH * 100 * aspectRatio).toFixed(2)}vh`;

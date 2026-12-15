@@ -1,0 +1,131 @@
+---
+import Icon from "./icons/Icon.astro";
+---
+
+<email-subscription class="relative block w-full max-w-md">
+   <p class="text-foreground-muted mb-2 text-sm font-semibold">
+      Want to stay in touch? Subscribe to my newsletter:
+   </p>
+   <form class="flex overflow-hidden rounded-lg bg-gradient-to-br from-cyan-400 from-15% via-pink-500 via-47% to-purple-500">
+      <input
+         type="email"
+         name="email"
+         autocomplete="email"
+         aria-label="Email address"
+         placeholder="example@gmail.com"
+         class="my-[3px] ml-[3px] min-w-0 flex-1 rounded-l-md bg-black px-4 py-3 text-white placeholder:text-gray-400 focus:outline-none"
+      />
+      <button
+         type="submit"
+         class="shrink-0 cursor-pointer px-6 py-3 font-medium text-white transition-all duration-200 hover:scale-110 active:scale-125"
+      >
+         Subscribe
+      </button>
+   </form>
+   <div class="mt-2 min-h-[20px]" aria-live="polite">
+      <div
+         data-spinner
+         hidden
+         class="h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700 dark:border-gray-600 dark:border-t-white"
+      ></div>
+      <p data-message hidden class="text-sm font-semibold"></p>
+   </div>
+   <template data-star>
+      <span class="animate-shoot pointer-events-none fixed text-amber-500">
+         <Icon name="star" class="h-3 w-3" />
+      </span>
+   </template>
+</email-subscription>
+
+<script>
+   import { actions, isInputError } from "astro:actions";
+
+   const SUCCESS = ["text-green-600", "dark:text-green-400"];
+   const ERROR = ["text-red-600", "dark:text-red-400"];
+   const STAR_COUNT = 8;
+
+   class EmailSubscription extends HTMLElement {
+      #clickTimestamps: number[] = [];
+
+      connectedCallback() {
+         const form = this.querySelector("form")!;
+         const input = form.querySelector("input")!;
+         const button = form.querySelector("button")!;
+         const spinner = this.querySelector<HTMLElement>("[data-spinner]")!;
+         const message = this.querySelector<HTMLElement>("[data-message]")!;
+         const star = this.querySelector<HTMLTemplateElement>("[data-star]")!;
+
+         const setLoading = (loading: boolean) => {
+            spinner.hidden = !loading;
+            input.disabled = loading;
+            button.disabled = loading;
+            if (loading) message.hidden = true;
+         };
+         const showMessage = (status: "success" | "error", text: string) => {
+            setLoading(false);
+            message.textContent = text;
+            message.classList.remove(...SUCCESS, ...ERROR);
+            message.classList.add(...(status === "success" ? SUCCESS : ERROR));
+            message.hidden = false;
+         };
+
+         button.addEventListener("mouseup", () =>
+            this.#spawnStars(button, star),
+         );
+
+         form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const now = Date.now();
+            this.#clickTimestamps = [...this.#clickTimestamps, now].filter(
+               (t) => now - t < 2000,
+            );
+            if (this.#clickTimestamps.length >= 4) {
+               showMessage("error", "You're silly");
+               return;
+            }
+
+            // Read the fields before setLoading disables the input: disabled
+            // inputs are left out of FormData.
+            const formData = new FormData(form);
+            setLoading(true);
+            const { data, error } = await actions.subscribe(formData);
+
+            if (error) {
+               showMessage(
+                  "error",
+                  isInputError(error)
+                     ? "Please enter a valid email"
+                     : "Subscription failed. Please try again.",
+               );
+            } else if (data.success) {
+               showMessage("success", "Thanks for subscribing!");
+               form.reset();
+            } else {
+               showMessage("error", data.error);
+            }
+         });
+      }
+
+      #spawnStars(button: HTMLElement, template: HTMLTemplateElement) {
+         const rect = button.getBoundingClientRect();
+         const centerX = rect.left + rect.width / 2;
+         const centerY = rect.top + rect.height / 2;
+
+         for (let i = 0; i < STAR_COUNT; i++) {
+            const angle = (i / STAR_COUNT) * Math.PI * 2;
+            const star = template.content.firstElementChild!.cloneNode(
+               true,
+            ) as HTMLElement;
+            star.style.left = `${centerX + (Math.cos(angle) * rect.width) / 2}px`;
+            star.style.top = `${centerY + (Math.sin(angle) * rect.height) / 2}px`;
+            star.style.setProperty("--dx", `${Math.cos(angle) * 60}px`);
+            star.style.setProperty("--dy", `${Math.sin(angle) * 60}px`);
+            this.append(star);
+            setTimeout(() => star.remove(), 1000);
+         }
+      }
+   }
+
+   customElements.define("email-subscription", EmailSubscription);
+</script>

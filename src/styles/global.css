@@ -1,16 +1,13 @@
 @import "tailwindcss";
-@import "@fontsource-variable/hanken-grotesk";
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource/space-mono/400.css";
-@import "@fontsource/space-mono/700.css";
 @plugin "@tailwindcss/typography";
 
 @theme {
    --animate-shoot: shoot 1s ease-out forwards;
 
-   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
-   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-   --font-mono: var(--font-space-mono), ui-monospace, monospace;
+   /* Defined by Astro's Fonts API (astro.config.mjs), fallbacks included. */
+   --font-sans: var(--font-hanken);
+   --font-display: var(--font-bricolage);
+   --font-mono: var(--font-space-mono);
 
    --color-background: var(--bg);
    --color-foreground: var(--fg);
@@ -36,11 +33,6 @@
 
 @layer base {
    :root {
-      /* Self-hosted fonts (previously next/font/google). */
-      --font-hanken: "Hanken Grotesk Variable";
-      --font-bricolage: "Bricolage Grotesque Variable";
-      --font-space-mono: "Space Mono";
-
       --bg: white;
       --fg: var(--color-gray-900);
       --fg-muted: var(--color-gray-700);

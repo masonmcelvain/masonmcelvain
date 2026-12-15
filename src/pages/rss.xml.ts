@@ -1,11 +1,10 @@
 import rss from "@astrojs/rss";
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
+import { byDateDescending } from "@/lib/dates";
 
 export const GET: APIRoute = async ({ site }) => {
-   const posts = (await getCollection("posts")).sort((a, b) =>
-      a.data.date < b.data.date ? 1 : -1,
-   );
+   const posts = (await getCollection("posts")).sort(byDateDescending);
 
    return rss({
       title: "Mason's blog",
@@ -14,8 +13,7 @@ export const GET: APIRoute = async ({ site }) => {
       items: posts.map((post) => ({
          title: post.data.title,
          description: post.data.description,
-         // YYYY-MM-DD parses as UTC midnight.
-         pubDate: new Date(post.data.date),
+         pubDate: post.data.date,
          link: `/blog/${post.id}`,
       })),
       customData: "<language>en-us</language>",

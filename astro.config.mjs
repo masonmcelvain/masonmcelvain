@@ -57,15 +57,9 @@ export default defineConfig({
          project: "masonmcelvain",
          authToken: process.env.SENTRY_AUTH_TOKEN,
          telemetry: false,
-         // The browser SDK only reports errors: no tracing or session replay
-         // code in the bundle every page loads.
-         bundleSizeOptimizations: {
-            excludeTracing: true,
-            excludeReplayIframe: true,
-            excludeReplayShadowDom: true,
-            excludeReplayWorker: true,
-            excludeDebugStatements: true,
-         },
+         // Server errors only. The browser SDK would add ~30 KB (gzipped) to
+         // every page of a static blog that has little to go wrong client-side.
+         enabled: { client: false, server: true },
          sourcemaps: {
             // The Cloudflare adapter writes its build output here, not to
             // dist/, where Sentry looks by default.

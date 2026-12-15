@@ -1,0 +1,69 @@
+---
+import { caption as captionStyle, emailImageUrl, figureWidth } from "./styles";
+
+type Props = {
+   src: string;
+   alt?: string;
+   caption?: string;
+   href?: string;
+   aspectRatio: number;
+   capOnMobile?: boolean;
+};
+
+const {
+   src,
+   alt,
+   caption,
+   href,
+   aspectRatio,
+   capOnMobile = false,
+} = Astro.props;
+const width = figureWidth(aspectRatio);
+const hasSuffix = Astro.slots.has("caption-suffix");
+---
+
+<figure style={{ margin: "32px 0" }}>
+   {href ? (
+      <a href={href} style={{ display: "block" }}>
+         <img
+            src={emailImageUrl(src)}
+            alt={alt ?? caption ?? ""}
+            width={width}
+            class={
+               capOnMobile ? "fit-viewport fit-viewport-mobile" : "fit-viewport"
+            }
+            style={{
+               width: "100%",
+               maxWidth: `${width}px`,
+               height: "auto",
+               borderRadius: "8px",
+               display: "block",
+               margin: "0 auto",
+            }}
+         />
+      </a>
+   ) : (
+      <img
+         src={emailImageUrl(src)}
+         alt={alt ?? caption ?? ""}
+         width={width}
+         class={
+            capOnMobile ? "fit-viewport fit-viewport-mobile" : "fit-viewport"
+         }
+         style={{
+            width: "100%",
+            maxWidth: `${width}px`,
+            height: "auto",
+            borderRadius: "8px",
+            display: "block",
+            margin: "0 auto",
+         }}
+      />
+   )}
+   {(caption || hasSuffix) && (
+      <figcaption style={captionStyle}>
+         {caption}
+         <slot name="caption-suffix" />
+      </figcaption>
+   )}
+</figure>

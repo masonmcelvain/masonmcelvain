@@ -1,0 +1,16 @@
+---
+import Tag from "./Tag.astro";
+import { colors, text } from "../styles";
+---
+
+<Tag
+   as="blockquote"
+   style={{
+      ...text,
+      borderLeft: `3px solid ${colors.border}`,
+      paddingLeft: "16px",
+      color: colors.subtle,
+   }}
+>
+   <slot />
+</Tag>

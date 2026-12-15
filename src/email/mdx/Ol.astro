@@ -1,0 +1,8 @@
+---
+import Tag from "./Tag.astro";
+import { text } from "../styles";
+---
+
+<Tag as="ol" style={{ ...text, paddingLeft: "24px" }}>
+   <slot />
+</Tag>

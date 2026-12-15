@@ -1,0 +1,20 @@
+---
+import EmailFigure from "../EmailFigure.astro";
+import { PHOTO_ASPECT } from "../styles";
+
+type Props = {
+   src: string;
+   alt?: string;
+   caption: string;
+   landscape?: boolean;
+};
+
+const { src, alt, caption, landscape } = Astro.props;
+---
+
+<EmailFigure
+   src={src}
+   alt={alt}
+   caption={caption}
+   aspectRatio={landscape ? PHOTO_ASPECT.landscape : PHOTO_ASPECT.portrait}
+/>

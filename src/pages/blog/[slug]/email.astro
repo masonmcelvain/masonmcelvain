@@ -1,0 +1,109 @@
+---
+import { getCollection, render } from "astro:content";
+import { emailComponents } from "@/email/mdx";
+import EmailFigure from "@/email/EmailFigure.astro";
+import { SITE_ORIGIN } from "@/email/constants";
+import {
+   caption,
+   colors,
+   heading,
+   link,
+   MOBILE_VIDEO_WIDTH,
+   PHOTO_ASPECT,
+   postUrl,
+   text,
+} from "@/email/styles";
+import { formatPostDate } from "@/lib/dates";
+
+// The newsletter version of a post. bin/send-post.mts and
+// bin/preview-post.mts fetch this page from the dev server and send or save
+// it. It only exists in dev: production builds skip it, so the unfilled
+// Resend unsubscribe placeholder below never ships on the public site.
+export async function getStaticPaths() {
+   if (!import.meta.env.DEV) {
+      return [];
+   }
+   const posts = await getCollection("posts");
+   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const url = postUrl(post.id);
+const { title, description, date, image, imageAlt } = post.data;
+
+const mediaQueries = `
+   @media (min-width: 600px) {
+      .carousel-hint-desktop { display: block !important; }
+   }
+   @media (max-width: 599px) {
+      .fit-viewport { max-width: 100% !important; }
+      .fit-viewport-mobile { max-width: ${MOBILE_VIDEO_WIDTH}px !important; }
+   }
+`;
+---
+
+<!doctype html>
+<html lang="en">
+   <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width" />
+      <title>{title}</title>
+      <style is:inline set:html={mediaQueries}></style>
+   </head>
+   <body style={{ margin: "0", padding: "0", backgroundColor: "#ffffff" }}>
+      {description && (
+         // Preheader: shown next to the subject in inbox list views.
+         <div
+            style={{
+               display: "none",
+               overflow: "hidden",
+               lineHeight: "1px",
+               maxHeight: "0",
+               maxWidth: "0",
+               opacity: "0",
+            }}
+         >
+            {description}
+         </div>
+      )}
+      <div
+         style={{ maxWidth: "600px", margin: "0 auto", padding: "32px 16px" }}
+      >
+         <h1 style={{ ...heading, fontSize: "28px", margin: "0 0 8px" }}>
+            {title}
+         </h1>
+         <p style={{ ...caption, textAlign: "left", margin: "0" }}>
+            {formatPostDate(date)} ·{" "}
+            <a href={url} style={link}>
+               Read on my website
+            </a>
+         </p>
+         {description && (
+            <p style={{ ...text, color: colors.subtle, margin: "12px 0 0" }}>
+               {description}
+            </p>
+         )}
+         <EmailFigure
+            src={image}
+            caption={imageAlt}
+            aspectRatio={PHOTO_ASPECT.landscape}
+         />
+         <Content components={emailComponents} />
+         <hr
+            style={{
+               border: "none",
+               borderTop: `1px solid ${colors.border}`,
+               margin: "40px 0 16px",
+            }}
+         />
+         <p style={{ ...caption, textAlign: "left" }}>
+            You're receiving this because you subscribed at{" "}
+            <a href={SITE_ORIGIN} style={link}>
+               masonmcelvain.com
+            </a>
+            . <a href="{{{RESEND_UNSUBSCRIBE_URL}}}">Unsubscribe</a>
+         </p>
+      </div>
+   </body>
+</html>

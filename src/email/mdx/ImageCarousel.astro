@@ -1,0 +1,67 @@
+---
+import EmailFigure from "../EmailFigure.astro";
+import {
+   CAROUSEL_HEIGHT,
+   caption as captionStyle,
+   emailImageUrl,
+   PHOTO_ASPECT,
+} from "../styles";
+
+// No JS in email, so the carousel becomes a CSS scroll-snap strip:
+// fixed-height images at natural widths, with the next photo peeking in
+// from the right so it reads as scrollable. Clients that strip overflow
+// (Outlook) stack the images vertically instead, and the caption links
+// to the post as a further fallback.
+
+type Props = {
+   images: {
+      src: string;
+      orientation: "portrait" | "landscape";
+      caption?: string;
+   }[];
+   alt?: string;
+   caption?: string;
+};
+
+const { images, alt, caption } = Astro.props;
+const count = images.length;
+const first = images[0];
+const captionText = caption ?? first?.caption;
+---
+
+{first && count === 1 && (
+   <EmailFigure
+      src={first.src}
+      alt={alt}
+      caption={first.caption ?? caption}
+      aspectRatio={PHOTO_ASPECT[first.orientation]}
+   />
+)}
+{first && count > 1 && (
+   <figure style={{ margin: "32px 0" }}>
+      <div style="overflow-x: auto; white-space: nowrap; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch">
+         {images.map((image, i) => (
+            <img
+               src={emailImageUrl(image.src)}
+               alt={image.caption ?? alt ?? `Photo ${i + 1} of ${count}`}
+               height={CAROUSEL_HEIGHT}
+               style={{
+                  height: `${CAROUSEL_HEIGHT}px`,
+                  width: "auto",
+                  display: "inline-block",
+                  verticalAlign: "top",
+                  borderRadius: "8px",
+                  marginRight: i < count - 1 ? "8px" : "0",
+                  scrollSnapAlign: "start",
+               }}
+            />
+         ))}
+      </div>
+      <figcaption style={captionStyle}>
+         {captionText && <div>{captionText}</div>}
+         <div class="carousel-hint-desktop" style={{ display: "none" }}>
+            Shift+Scroll for all {count} photos
+         </div>
+      </figcaption>
+   </figure>
+)}

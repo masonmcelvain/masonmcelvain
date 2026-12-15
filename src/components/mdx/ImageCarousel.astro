@@ -1,6 +1,6 @@
 ---
-import { Image } from "astro:assets";
-import { mediaUrl, POST_IMAGE_SIZES, POST_IMAGE_WIDTHS } from "@/lib/media";
+import { Image, inferRemoteSize } from "astro:assets";
+import { mediaUrl, postImageSizes, postImageWidths } from "@/lib/media";
 
 type Props = {
    images: {
@@ -14,6 +14,13 @@ type Props = {
 };
 
 const { images, alt, caption, priority = false } = Astro.props;
+// Read each source's size up front to cap its widths at the original.
+const sources = await Promise.all(
+   images.map(async (img) => {
+      const url = mediaUrl(img.src);
+      return { url, ...(await inferRemoteSize(url)) };
+   }),
+);
 const hasPerImageCaptions = images.some((img) => img.caption);
 // Reserve room for the longest per-image caption on small screens, so the
 // layout doesn't jump as slides change.
@@ -51,10 +58,13 @@ const navButtonClass =
                         }}
                      >
                         <Image
-                           src={mediaUrl(img.src)}
-                           inferSize
-                           widths={POST_IMAGE_WIDTHS}
-                           sizes={POST_IMAGE_SIZES}
+                           src={sources[index]!.url}
+                           width={sources[index]!.width}
+                           height={sources[index]!.height}
+                           widths={postImageWidths(sources[index]!.width)}
+                           sizes={postImageSizes(
+                              img.orientation === "landscape" ? 4 / 3 : 3 / 4,
+                           )}
                            alt={alt ?? img.caption ?? caption ?? ""}
                            priority={priority && index === 0}
                            class="absolute inset-0 h-full w-full object-contain"

@@ -21,7 +21,51 @@ export function videoAnchorId(src: string) {
    return `video-${slug}`;
 }
 
-/** Breakpoints for post images, matching the layout's content widths. */
-export const POST_IMAGE_SIZES =
-   "(min-width: 1280px) 68.75rem, (min-width: 1024px) 60rem, 100vw";
-export const POST_IMAGE_WIDTHS = [640, 960, 1280, 1920];
+/**
+ * Widths for post images. They cover common phones (Moto G needs ~721 px,
+ * Pixel ~1082), the iPad (1640) and a 2× laptop at full content width (2200).
+ */
+export const POST_IMAGE_WIDTHS = [
+   480, 640, 750, 828, 1080, 1280, 1640, 1920, 2200,
+];
+
+/** The post widths that fit inside a source image, so none are upscaled. */
+export function postImageWidths(sourceWidth: number) {
+   if (sourceWidth >= POST_IMAGE_WIDTHS.at(-1)!) return POST_IMAGE_WIDTHS;
+   return [...POST_IMAGE_WIDTHS.filter((w) => w < sourceWidth), sourceWidth];
+}
+
+// The post column's width at each breakpoint, from BaseLayout: px-4 below
+// sm, px-6 up to lg, then a fixed 60rem and 68.75rem.
+const REM = 16;
+const XL_CONTENT = 68.75 * REM;
+const LG_CONTENT = 60 * REM;
+// Post image frames stop at 85vh tall from sm up.
+const MAX_FRAME_VH = 0.85;
+
+/**
+ * `sizes` for a post image frame with the given aspect ratio (width /
+ * height). From sm up the frame is capped at 85vh tall, so a portrait image
+ * is drawn much narrower than the column on a laptop. Where that cap applies
+ * depends on the viewport height, which is written as media queries rather
+ * than `min()`, so every browser parses it.
+ */
+export function postImageSizes(aspectRatio: number) {
+   const capped = `${+(MAX_FRAME_VH * 100 * aspectRatio).toFixed(2)}vh`;
+   // The viewport height at which the 85vh cap stops binding at a column width.
+   const fullWidthAt = (column: number) =>
+      Math.ceil(column / (MAX_FRAME_VH * aspectRatio));
+   // Between sm and lg the column is 100vw - 3rem. Ignoring the 3rem, the cap
+   // binds when the viewport is wider than 0.85 × ratio, which errs by at most
+   // 3rem in the image's favor.
+   const wideRatio = Math.round(MAX_FRAME_VH * aspectRatio * 1000);
+   return [
+      `(min-width: 1280px) and (min-height: ${fullWidthAt(XL_CONTENT)}px) ${XL_CONTENT / REM}rem`,
+      `(min-width: 1280px) ${capped}`,
+      `(min-width: 1024px) and (min-height: ${fullWidthAt(LG_CONTENT)}px) ${LG_CONTENT / REM}rem`,
+      `(min-width: 1024px) ${capped}`,
+      `(min-width: 640px) and (min-aspect-ratio: ${wideRatio}/1000) ${capped}`,
+      "(min-width: 640px) calc(100vw - 3rem)",
+      "calc(100vw - 2rem)",
+   ].join(", ");
+}

@@ -1,6 +1,7 @@
 ---
 import { Picture, inferRemoteSize } from "astro:assets";
 import {
+   encodedVideo,
    mediaUrl,
    postImageSizes,
    postImageWidths,
@@ -17,11 +18,30 @@ type Props = {
 
 const { src, poster, caption, landscape = false, muted = false } = Astro.props;
 
-// The frame guesses the video's shape until it loads. Crop the poster to that
-// shape at build time, so no bytes go to parts the frame would cut off.
-const frameRatio = landscape ? 16 / 9 : 9 / 16;
-const posterUrl = mediaUrl(poster);
-const source = await inferRemoteSize(posterUrl);
+// Videos run through `pnpm media:encode` come with their real size and
+// variants. One that hasn't been yet plays the original, and the frame
+// guesses its shape until it loads.
+const video = encodedVideo(src);
+const frameRatio = video
+   ? video.width / video.height
+   : landscape
+     ? 16 / 9
+     : 9 / 16;
+
+// The post's still, unless it's far from the video's shape: cropping a 4:3
+// photo to a 9:16 frame keeps less than half of it. Then a frame from the
+// video itself fits better.
+let posterUrl = mediaUrl(poster);
+let source = await inferRemoteSize(posterUrl);
+if (
+   video &&
+   Math.abs(Math.log(source.width / source.height / frameRatio)) > 0.1
+) {
+   posterUrl = mediaUrl(video.poster);
+   source = await inferRemoteSize(posterUrl);
+}
+// Crop the poster to the frame's shape at build time, so no bytes go to
+// parts the frame would cut off.
 const posterWidth = Math.round(
    Math.min(source.width, source.height * frameRatio),
 );
@@ -32,8 +52,15 @@ const posterHeight = Math.round(posterWidth / frameRatio);
    <figure id={videoAnchorId(src)} class="my-8 scroll-mt-6">
       <div
          data-frame
+         data-fit={video ? undefined : ""}
          class="not-prose relative w-full max-w-full overflow-hidden rounded-lg sm:mx-auto sm:max-h-[85vh] sm:w-auto"
-         style={{ aspectRatio: landscape ? "16/9" : "9/16" }}
+         style={{
+            aspectRatio: video
+               ? `${video.width}/${video.height}`
+               : landscape
+                 ? "16/9"
+                 : "9/16",
+         }}
       >
          <!-- Poster and play button, removed once the video starts playing. -->
          <div data-overlay>
@@ -90,13 +117,19 @@ const posterHeight = Math.round(posterWidth / frameRatio);
          </div>
          {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- No caption tracks available */}
          <video
-            src={mediaUrl(src)}
+            src={video ? undefined : mediaUrl(src)}
+            width={video?.width}
+            height={video?.height}
             class="h-full w-full object-contain"
             muted={muted}
             controls
             playsinline
             preload="none"
-         ></video>
+         >
+            {video?.sources.map((s) => (
+               <source src={mediaUrl(s.src)} type={s.type} media={s.media} />
+            ))}
+         </video>
       </div>
       <figcaption class="text-foreground-subtle mt-2 text-center text-sm">
          {caption}
@@ -111,17 +144,21 @@ const posterHeight = Math.round(posterWidth / frameRatio);
          const overlay = this.querySelector<HTMLElement>("[data-overlay]");
          const video = this.querySelector("video")!;
 
-         // Swap the guessed 16:9 or 9:16 frame for the video's real shape.
-         // With preload="none" that happens once the video starts loading.
-         const fitToVideo = () => {
-            if (video.videoWidth && video.videoHeight) {
-               frame.style.aspectRatio = `${video.videoWidth}/${video.videoHeight}`;
+         // A video that isn't encoded yet has a guessed 16:9 or 9:16 frame.
+         // Swap it for the real shape once the video starts loading. Encoded
+         // videos know their shape at build time, so this can go once every
+         // video is in src/data/media.json.
+         if (frame.hasAttribute("data-fit")) {
+            const fitToVideo = () => {
+               if (video.videoWidth && video.videoHeight) {
+                  frame.style.aspectRatio = `${video.videoWidth}/${video.videoHeight}`;
+               }
+            };
+            if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
+               fitToVideo();
             }
-         };
-         if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
-            fitToVideo();
+            video.addEventListener("loadedmetadata", fitToVideo);
          }
-         video.addEventListener("loadedmetadata", fitToVideo);
 
          // Nothing is preloaded, so show a spinner until the first frame.
          const button = overlay?.querySelector("button");
@@ -138,6 +175,12 @@ const posterHeight = Math.round(posterWidth / frameRatio);
             video.play().catch(() => setLoading(false));
          });
          video.addEventListener("error", () => setLoading(false));
+         // With <source>s, failures fire on each source, not the video, and
+         // a browser skipping AV1 fires one too. The last source plays
+         // everywhere, so only its failure means nothing will play.
+         video
+            .querySelector("source:last-of-type")
+            ?.addEventListener("error", () => setLoading(false));
          // Wait for the first frame: with nothing preloaded, removing the
          // poster on "play" would leave a blank frame while the video loads.
          video.addEventListener("playing", () => overlay?.remove(), {

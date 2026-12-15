@@ -1,3 +1,5 @@
+import manifest from "@/data/media.json";
+
 const ORIGIN = "https://media.masonmcelvain.com";
 
 export function mediaUrl(src: string) {
@@ -72,4 +74,39 @@ export function postImageSizes(aspectRatio: number) {
       "(min-width: 640px) calc(100vw - 3rem)",
       "calc(100vw - 2rem)",
    ].join(", ");
+}
+
+/** One encoded file of a video, in the order the `<source>`s are listed. */
+export type VideoSource = {
+   src: string;
+   /** MIME type with the codecs, so browsers skip what they can't decode. */
+   type: string;
+   /** Only offered to viewports that match, like small phones. */
+   media?: string;
+   width: number;
+   height: number;
+   bytes: number;
+   crf: number;
+   /** Mean and 1st-percentile VMAF against the original at this size. */
+   vmaf: { mean: number; p1: number };
+};
+
+/** A video's entry in src/data/media.json, written by bin/encode-media.mts. */
+export type EncodedVideo = {
+   width: number;
+   height: number;
+   duration: number;
+   /** A frame from the video, for when the post's still is another shape. */
+   poster: string;
+   sources: VideoSource[];
+};
+
+export type MediaManifest = Record<string, EncodedVideo>;
+
+/**
+ * The encoded variants of a video, keyed by the `src` posts use. Undefined
+ * for a video `pnpm media:encode` hasn't processed yet.
+ */
+export function encodedVideo(src: string): EncodedVideo | undefined {
+   return (manifest as MediaManifest)[src];
 }

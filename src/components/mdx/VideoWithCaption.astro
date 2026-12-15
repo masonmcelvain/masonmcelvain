@@ -54,12 +54,34 @@ const posterHeight = Math.round(posterWidth / frameRatio);
             >
                <div class="flex h-16 w-16 items-center justify-center rounded-full bg-black/35 ring-white/70 backdrop-blur-lg group-focus-visible:ring-2">
                   <svg
-                     class="h-11 w-11 translate-x-0.5 text-white"
+                     class="h-11 w-11 translate-x-0.5 text-white group-aria-busy:hidden"
                      fill="currentColor"
                      viewBox="0 0 24 24"
                      aria-hidden="true"
                   >
                      <path d="M8.2 5.8C7.4 5.2 6.5 5.8 6.5 6.8v10.4c0 1 .9 1.6 1.7 1l10.1-5.2c.7-.4.7-1.4 0-1.8L8.2 5.8z"></path>
+                  </svg>
+                  <!-- Shown from pressing play until the first frame. -->
+                  <svg
+                     class="hidden h-9 w-9 animate-spin text-white group-aria-busy:block"
+                     fill="none"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true"
+                  >
+                     <circle
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-opacity="0.3"
+                        stroke-width="2.5"
+                     ></circle>
+                     <path
+                        d="M22 12a10 10 0 0 0-10-10"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                     ></path>
                   </svg>
                </div>
             </button>
@@ -99,9 +121,21 @@ const posterHeight = Math.round(posterWidth / frameRatio);
          }
          video.addEventListener("loadedmetadata", fitToVideo);
 
-         overlay
-            ?.querySelector("button")
-            ?.addEventListener("click", () => void video.play());
+         // Nothing is preloaded, so show a spinner until the first frame.
+         const button = overlay?.querySelector("button");
+         const setLoading = (loading: boolean) => {
+            button?.setAttribute("aria-busy", String(loading));
+            button?.setAttribute(
+               "aria-label",
+               loading ? "Loading video" : "Play video",
+            );
+         };
+         button?.addEventListener("click", () => {
+            if (button.getAttribute("aria-busy") === "true") return;
+            setLoading(true);
+            video.play().catch(() => setLoading(false));
+         });
+         video.addEventListener("error", () => setLoading(false));
          // Wait for the first frame: with nothing preloaded, removing the
          // poster on "play" would leave a blank frame while the video loads.
          video.addEventListener("playing", () => overlay?.remove(), {

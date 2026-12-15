@@ -1,0 +1,36 @@
+name: E2E
+
+on: [push]
+
+jobs:
+   playwright:
+      runs-on: ubuntu-latest
+      steps:
+         - name: Checkout
+           uses: actions/checkout@v7.0.1
+         - name: Setup Node
+           uses: actions/setup-node@v7.2.0
+           with:
+              node-version-file: ".nvmrc"
+         - name: Install PNPM
+           run: corepack enable && corepack prepare pnpm@11.1.2 --activate
+         - name: Install workspaces
+           run: pnpm install
+         - name: Install Chromium
+           run: pnpm exec playwright install --with-deps chromium
+         - name: Build
+           run: pnpm build
+         # The preview worker needs the action's secrets defined. Tests never
+         # reach Resend: they mock successful signups, and a malformed address
+         # fails validation before the handler runs.
+         - name: Stub secrets
+           run: printf 'RESEND_API_KEY=re_test\nRESEND_AUDIENCE_ID=test\n' > .dev.vars
+         - name: Run Playwright
+           run: pnpm test:e2e
+         - name: Upload traces
+           if: failure()
+           uses: actions/upload-artifact@v7.0.2
+           with:
+              name: playwright-traces
+              path: test-results/
+              retention-days: 7

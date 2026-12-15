@@ -98,8 +98,10 @@ const shareImageUrl = new URL(shareImage.src, Astro.site);
          media="(prefers-color-scheme: dark)"
          content="#030712"
       />
-      <Font cssVariable="--font-hanken" />
-      <Font cssVariable="--font-bricolage" />
+      <!-- Body text and headings show on every page. Space Mono is only in
+           the keyboard legend, which starts hidden, so it isn't preloaded. -->
+      <Font cssVariable="--font-hanken" preload />
+      <Font cssVariable="--font-bricolage" preload />
       <Font cssVariable="--font-space-mono" />
       <link rel="icon" href="/favicon.ico" sizes="any" />
       <link rel="icon" href="/icon.svg" type="image/svg+xml" />

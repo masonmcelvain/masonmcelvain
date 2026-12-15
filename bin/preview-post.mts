@@ -2,9 +2,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { renderPostEmail } from "@/email/render";
 
-// Writes the email version of a post to .tmp/ for previewing in a browser.
-// Replaces the Next.js dev-only /email-preview/[slug] route: the MDX compile
-// step uses dynamic code evaluation, which Cloudflare Workers don't allow.
+// Writes the email version of a post (HTML and plain text) to .tmp/ for
+// previewing in a browser.
 async function main() {
    const slug = process.argv[2];
    if (!slug) {
@@ -22,7 +21,8 @@ async function main() {
    await mkdir(outDir, { recursive: true });
    const outFile = path.join(outDir, `email-${slug}.html`);
    await writeFile(outFile, rendered.html);
-   console.log(`Wrote ${outFile}`);
+   await writeFile(path.join(outDir, `email-${slug}.txt`), rendered.text);
+   console.log(`Wrote ${outFile} (and .txt)`);
 }
 
 void main();

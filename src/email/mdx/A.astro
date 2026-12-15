@@ -1,0 +1,10 @@
+---
+import Tag from "./Tag.astro";
+import { link } from "../styles";
+
+const { href } = Astro.props;
+---
+
+<Tag as="a" style={link} href={href}>
+   <slot />
+</Tag>

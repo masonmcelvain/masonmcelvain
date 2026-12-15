@@ -2,8 +2,6 @@ import js from "@eslint/js";
 import typescriptEslint from "@typescript-eslint/eslint-plugin";
 import typescriptParser from "@typescript-eslint/parser";
 import astro from "eslint-plugin-astro";
-import jsxA11y from "eslint-plugin-jsx-a11y";
-import reactHooks from "eslint-plugin-react-hooks";
 import prettierConfig from "eslint-config-prettier";
 import globals from "globals";
 
@@ -26,12 +24,10 @@ const config = [
       },
    },
    {
-      files: ["**/*.ts", "**/*.tsx", "**/*.mts"],
+      files: ["**/*.ts", "**/*.mts"],
       languageOptions: {
          parser: typescriptParser,
-         parserOptions: {
-            ecmaFeatures: { jsx: true },
-         },
+         parserOptions: {},
       },
       plugins: {
          "@typescript-eslint": typescriptEslint,
@@ -53,11 +49,6 @@ const config = [
          ],
       },
    },
-   {
-      files: ["**/*.tsx"],
-      plugins: { "react-hooks": reactHooks },
-      rules: reactHooks.configs.recommended.rules,
-   },
    ...astro.configs.recommended,
    {
       // Astro files are type-checked by `astro check`.
@@ -65,11 +56,6 @@ const config = [
       rules: { "no-undef": "off" },
    },
    ...astro.configs["jsx-a11y-recommended"],
-   {
-      files: ["**/*.tsx"],
-      plugins: { "jsx-a11y": jsxA11y },
-      rules: jsxA11y.flatConfigs.recommended.rules,
-   },
    {
       rules: {
          "arrow-parens": ["error", "always"],

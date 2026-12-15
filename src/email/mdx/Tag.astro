@@ -1,0 +1,13 @@
+---
+import type { HTMLTag } from "astro/types";
+
+// Renders a markdown element with inline styles. Other props MDX passes
+// (heading ids and so on) are dropped; email has no use for them.
+type Props = { as: HTMLTag; style: Record<string, string>; href?: string };
+
+const { as: Tag, style, href } = Astro.props;
+---
+
+<Tag style={style} href={href}>
+   <slot />
+</Tag>

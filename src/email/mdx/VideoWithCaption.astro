@@ -1,0 +1,32 @@
+---
+import { videoAnchorId } from "@/lib/media";
+import EmailFigure from "../EmailFigure.astro";
+import { link, postUrl, VIDEO_ASPECT } from "../styles";
+
+// Email can't play video: show the poster, linked to the video on the post.
+
+type Props = {
+   src: string;
+   poster: string;
+   caption: string;
+   landscape?: boolean;
+};
+
+const { src, poster, caption, landscape } = Astro.props;
+const videoUrl = `${postUrl(Astro.params.slug)}#${videoAnchorId(src)}`;
+---
+
+<EmailFigure
+   src={poster}
+   caption={caption}
+   href={videoUrl}
+   aspectRatio={landscape ? VIDEO_ASPECT.landscape : VIDEO_ASPECT.portrait}
+   capOnMobile={!landscape}
+>
+   <Fragment slot="caption-suffix">
+      {" "}
+      <a href={videoUrl} style={link}>
+         Watch full video
+      </a>
+   </Fragment>
+</EmailFigure>

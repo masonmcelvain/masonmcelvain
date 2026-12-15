@@ -12,13 +12,11 @@ const FAILED = "Subscription failed. Please try again.";
 
 export const server = {
    subscribe: defineAction({
-      accept: "json",
-      input: z.object({ email: z.string() }),
+      // Called from the footer form with its FormData. A malformed address
+      // fails this schema and reaches the client as an input error.
+      accept: "form",
+      input: z.object({ email: z.email() }),
       handler: async ({ email }): Promise<SubscribeResult> => {
-         if (!email || !email.includes("@")) {
-            return { success: false, error: INVALID_EMAIL };
-         }
-
          try {
             const resend = new Resend(RESEND_API_KEY);
             const { error } = await resend.contacts.create({

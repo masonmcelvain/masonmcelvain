@@ -1,6 +1,6 @@
 ---
 import { Image, inferRemoteSize } from "astro:assets";
-import { mediaUrl, POST_IMAGE_SIZES, POST_IMAGE_WIDTHS } from "@/lib/media";
+import { mediaUrl, postImageSizes, postImageWidths } from "@/lib/media";
 
 type Props = {
    src: string;
@@ -27,8 +27,8 @@ const { width, height } = await inferRemoteSize(url);
          src={url}
          width={width}
          height={height}
-         widths={POST_IMAGE_WIDTHS}
-         sizes={POST_IMAGE_SIZES}
+         widths={postImageWidths(width)}
+         sizes={postImageSizes(width / height)}
          alt={alt ?? caption}
          priority={priority}
          class="absolute inset-0 h-full w-full object-contain"

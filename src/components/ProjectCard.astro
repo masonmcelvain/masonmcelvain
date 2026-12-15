@@ -7,6 +7,24 @@ type Props = Project;
 const { src, alt, title, caption, href, gradientFrom, gradientTo } =
    Astro.props;
 const isExternal = href.startsWith("http");
+
+// The image box at each breakpoint, from the classes below: the card's width
+// less its 2rem padding on each side, and the box's fixed height. The image
+// is contained in the box, so it's drawn at whichever limit it meets first.
+const boxes = [
+   { minWidth: 1280, width: 448, height: 300 },
+   { minWidth: 1024, width: 416, height: 275 },
+   { minWidth: 768, width: 416, height: 300 },
+   { minWidth: 640, width: 384, height: 275 },
+   { minWidth: 0, width: 288, height: 225 },
+];
+const aspectRatio = src.width / src.height;
+const sizes = boxes
+   .map(({ minWidth, width, height }) => {
+      const drawn = `${Math.round(Math.min(width, height * aspectRatio))}px`;
+      return minWidth ? `(min-width: ${minWidth}px) ${drawn}` : drawn;
+   })
+   .join(", ");
 ---
 
 <a
@@ -23,7 +41,7 @@ const isExternal = href.startsWith("http");
                src={src}
                alt={alt}
                widths={[384, 512, 768, 1024]}
-               sizes="32rem"
+               sizes={sizes}
                class="absolute inset-0 h-full w-full object-contain"
             />
          </div>

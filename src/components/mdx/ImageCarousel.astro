@@ -1,6 +1,6 @@
 ---
-import { ImageCarousel as Carousel } from "@/components/ImageCarousel";
-import { getContentImage } from "@/lib/content-image";
+import { Image } from "astro:assets";
+import { mediaUrl, POST_IMAGE_SIZES, POST_IMAGE_WIDTHS } from "@/lib/media";
 
 type Props = {
    images: {
@@ -13,21 +13,176 @@ type Props = {
    priority?: boolean;
 };
 
-const { images, alt, caption, priority } = Astro.props;
-const optimized = await Promise.all(
-   images.map(async (img) => ({
-      ...(await getContentImage(img.src)),
-      key: img.src,
-      orientation: img.orientation,
-      caption: img.caption,
-   })),
+const { images, alt, caption, priority = false } = Astro.props;
+const hasPerImageCaptions = images.some((img) => img.caption);
+// Reserve room for the longest per-image caption on small screens, so the
+// layout doesn't jump as slides change.
+const maxCaptionLines = Math.min(
+   Math.ceil(Math.max(...images.map((img) => img.caption?.length ?? 0)) / 50),
+   3,
 );
+const mobileMinHeight = (
+   {
+      1: "min-h-[1.25rem]",
+      2: "min-h-[2.5rem]",
+      3: "min-h-[3.75rem]",
+   } as Record<number, string>
+)[maxCaptionLines];
+
+const navButtonClass =
+   "group absolute top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 backdrop-blur-lg focus:outline-none sm:flex";
 ---
 
-<Carousel
-   client:visible
-   images={optimized}
-   alt={alt}
-   caption={caption}
-   priority={priority}
-/>
+<image-carousel class="block">
+   <figure class="my-8">
+      <div class="not-prose relative">
+         <div data-viewport class="overflow-hidden">
+            <div class="flex touch-pan-y touch-pinch-zoom items-center">
+               {images.map((img, index) => (
+                  <div
+                     class="min-w-0 flex-[0_0_100%] px-2"
+                     data-caption={img.caption ?? ""}
+                  >
+                     <div
+                        class="relative mx-auto w-full max-w-full sm:max-h-[85vh] sm:w-auto"
+                        style={{
+                           aspectRatio:
+                              img.orientation === "landscape" ? "4/3" : "3/4",
+                        }}
+                     >
+                        <Image
+                           src={mediaUrl(img.src)}
+                           inferSize
+                           widths={POST_IMAGE_WIDTHS}
+                           sizes={POST_IMAGE_SIZES}
+                           alt={alt ?? img.caption ?? caption ?? ""}
+                           priority={priority && index === 0}
+                           class="absolute inset-0 h-full w-full object-contain"
+                        />
+                     </div>
+                  </div>
+               ))}
+            </div>
+         </div>
+
+         <button
+            type="button"
+            data-prev
+            class:list={[navButtonClass, "left-4"]}
+            aria-label="Previous slide"
+         >
+            <svg
+               class="h-6 w-6 -translate-x-px text-white"
+               fill="none"
+               viewBox="0 0 24 24"
+               stroke="currentColor"
+               stroke-width="2"
+               aria-hidden="true"
+            >
+               <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M15 19l-7-7 7-7"
+               ></path>
+            </svg>
+         </button>
+         <button
+            type="button"
+            data-next
+            class:list={[navButtonClass, "right-4"]}
+            aria-label="Next slide"
+         >
+            <svg
+               class="h-6 w-6 translate-x-px text-white"
+               fill="none"
+               viewBox="0 0 24 24"
+               stroke="currentColor"
+               stroke-width="2"
+               aria-hidden="true"
+            >
+               <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9 5l7 7-7 7"
+               ></path>
+            </svg>
+         </button>
+      </div>
+
+      {hasPerImageCaptions && (
+         <p
+            data-slide-caption
+            class:list={[
+               "text-foreground-subtle mt-2 text-center text-sm sm:min-h-[1.25rem]",
+               mobileMinHeight,
+            ]}
+         >
+            {images[0]?.caption}
+         </p>
+      )}
+
+      <div class="mt-3 flex justify-center gap-2">
+         {images.map((_, index) => (
+            <button
+               type="button"
+               data-dot
+               class:list={[
+                  "h-2 w-2 rounded-full transition-colors duration-300",
+                  index === 0 ? "bg-foreground" : "bg-foreground/30",
+               ]}
+               aria-label={`Go to slide ${index + 1}`}
+            ></button>
+         ))}
+      </div>
+
+      {caption && (
+         <figcaption class="text-foreground-subtle mt-2 text-center text-sm">
+            {caption}
+         </figcaption>
+      )}
+   </figure>
+</image-carousel>
+
+<script>
+   import EmblaCarousel from "embla-carousel";
+
+   class ImageCarousel extends HTMLElement {
+      connectedCallback() {
+         const viewport = this.querySelector<HTMLElement>("[data-viewport]")!;
+         const slides = [
+            ...viewport.firstElementChild!.children,
+         ] as HTMLElement[];
+         const dots = [
+            ...this.querySelectorAll<HTMLButtonElement>("[data-dot]"),
+         ];
+         const caption = this.querySelector("[data-slide-caption]");
+
+         const embla = EmblaCarousel(viewport, { loop: true });
+
+         const onSelect = () => {
+            const selected = embla.selectedScrollSnap();
+            dots.forEach((dot, index) => {
+               dot.classList.toggle("bg-foreground", index === selected);
+               dot.classList.toggle("bg-foreground/30", index !== selected);
+            });
+            if (caption) {
+               caption.textContent = slides[selected]?.dataset.caption ?? "";
+            }
+         };
+         embla.on("select", onSelect).on("reInit", onSelect);
+         onSelect();
+
+         this.querySelector("[data-prev]")!.addEventListener("click", () =>
+            embla.scrollPrev(),
+         );
+         this.querySelector("[data-next]")!.addEventListener("click", () =>
+            embla.scrollNext(),
+         );
+         dots.forEach((dot, index) =>
+            dot.addEventListener("click", () => embla.scrollTo(index)),
+         );
+      }
+   }
+
+   customElements.define("image-carousel", ImageCarousel);
+</script>

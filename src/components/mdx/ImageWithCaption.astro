@@ -1,5 +1,6 @@
 ---
-import { getContentImage } from "@/lib/content-image";
+import { Image, inferRemoteSize } from "astro:assets";
+import { mediaUrl, POST_IMAGE_SIZES, POST_IMAGE_WIDTHS } from "@/lib/media";
 
 type Props = {
    src: string;
@@ -12,24 +13,24 @@ type Props = {
 };
 
 const { src, alt, caption, priority = false } = Astro.props;
-const image = await getContentImage(src);
+const url = mediaUrl(src);
+// The frame needs the shape before the image loads, so read it up front.
+const { width, height } = await inferRemoteSize(url);
 ---
 
 <figure class="my-8">
    <div
       class="not-prose relative w-full max-w-full overflow-hidden rounded-lg sm:mx-auto sm:max-h-[85vh] sm:w-auto"
-      style={{ aspectRatio: `${image.width}/${image.height}` }}
+      style={{ aspectRatio: `${width}/${height}` }}
    >
-      <img
-         src={image.src}
-         srcset={image.srcset}
-         sizes={image.sizes}
-         width={image.width}
-         height={image.height}
+      <Image
+         src={url}
+         width={width}
+         height={height}
+         widths={POST_IMAGE_WIDTHS}
+         sizes={POST_IMAGE_SIZES}
          alt={alt ?? caption}
-         loading={priority ? "eager" : "lazy"}
-         fetchpriority={priority ? "high" : undefined}
-         decoding="async"
+         priority={priority}
          class="absolute inset-0 h-full w-full object-contain"
       />
    </div>

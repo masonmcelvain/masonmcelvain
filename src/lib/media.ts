@@ -20,3 +20,8 @@ export function videoAnchorId(src: string) {
       .replace(/^-+|-+$/g, "");
    return `video-${slug}`;
 }
+
+/** Breakpoints for post images, matching the layout's content widths. */
+export const POST_IMAGE_SIZES =
+   "(min-width: 1280px) 68.75rem, (min-width: 1024px) 60rem, 100vw";
+export const POST_IMAGE_WIDTHS = [640, 960, 1280, 1920];

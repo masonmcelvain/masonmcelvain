@@ -1,5 +1,5 @@
 ---
-import { Image, inferRemoteSize } from "astro:assets";
+import { Picture, inferRemoteSize } from "astro:assets";
 import {
    mediaUrl,
    postImageSizes,
@@ -37,7 +37,9 @@ const posterHeight = Math.round(posterWidth / frameRatio);
       >
          <!-- Poster and play button, removed once the video starts playing. -->
          <div data-overlay>
-            <Image
+            <Picture
+               formats={["avif"]}
+               fallbackFormat="webp"
                src={posterUrl}
                width={posterWidth}
                height={posterHeight}

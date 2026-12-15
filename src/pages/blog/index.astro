@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import { getCollection } from "astro:content";
 import { byDateDescending, formatPostDate } from "@/lib/dates";
 import { mediaUrl } from "@/lib/media";
@@ -19,7 +19,9 @@ const posts = (await getCollection("posts")).sort(byDateDescending);
                   class="group border-border hover:border-border-hover flex flex-col rounded-lg border transition-colors duration-300 sm:flex-row sm:items-center"
                >
                   <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-tl-lg rounded-tr-lg sm:w-48 sm:rounded-tr-none sm:rounded-bl-lg">
-                     <Image
+                     <Picture
+                        formats={["avif"]}
+                        fallbackFormat="webp"
                         src={mediaUrl(post.data.image)}
                         alt={post.data.imageAlt}
                         inferSize

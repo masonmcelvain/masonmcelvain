@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import Anacapa from "@/assets/images/anacapa.jpg";
 import BarefootMason from "@/assets/images/barefoot-mason.jpg";
 import GlacierMason from "@/assets/images/glacier-mason.jpg";
@@ -87,7 +87,9 @@ const images: CollageImage[] = [
       {images.map((image) => (
          <label class="relative inline-block break-inside-avoid">
             <input type="checkbox" class="peer sr-only" />
-            <Image
+            <Picture
+               formats={["avif"]}
+               fallbackFormat="webp"
                src={image.src}
                alt={image.alt}
                style={{ width: "100%", height: "auto", display: "block" }}

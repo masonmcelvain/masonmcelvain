@@ -1,5 +1,11 @@
 ---
-import { mediaUrl, videoAnchorId } from "@/lib/media";
+import { Image, inferRemoteSize } from "astro:assets";
+import {
+   mediaUrl,
+   postImageSizes,
+   postImageWidths,
+   videoAnchorId,
+} from "@/lib/media";
 
 type Props = {
    src: string;
@@ -10,6 +16,16 @@ type Props = {
 };
 
 const { src, poster, caption, landscape = false, muted = false } = Astro.props;
+
+// The frame guesses the video's shape until it loads. Crop the poster to that
+// shape at build time, so no bytes go to parts the frame would cut off.
+const frameRatio = landscape ? 16 / 9 : 9 / 16;
+const posterUrl = mediaUrl(poster);
+const source = await inferRemoteSize(posterUrl);
+const posterWidth = Math.round(
+   Math.min(source.width, source.height * frameRatio),
+);
+const posterHeight = Math.round(posterWidth / frameRatio);
 ---
 
 <video-with-caption class="block">
@@ -19,10 +35,15 @@ const { src, poster, caption, landscape = false, muted = false } = Astro.props;
          class="not-prose relative w-full max-w-full overflow-hidden rounded-lg sm:mx-auto sm:max-h-[85vh] sm:w-auto"
          style={{ aspectRatio: landscape ? "16/9" : "9/16" }}
       >
-         <!-- Poster and play button, removed once the video first plays. -->
+         <!-- Poster and play button, removed once the video starts playing. -->
          <div data-overlay>
-            <img
-               src={mediaUrl(poster)}
+            <Image
+               src={posterUrl}
+               width={posterWidth}
+               height={posterHeight}
+               widths={postImageWidths(posterWidth)}
+               sizes={postImageSizes(frameRatio)}
+               fit="cover"
                alt=""
                class="pointer-events-none absolute inset-0 h-full w-full rounded-lg object-cover"
             />
@@ -46,12 +67,11 @@ const { src, poster, caption, landscape = false, muted = false } = Astro.props;
          {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- No caption tracks available */}
          <video
             src={mediaUrl(src)}
-            poster={mediaUrl(poster)}
             class="h-full w-full object-contain"
             muted={muted}
             controls
             playsinline
-            preload="metadata"
+            preload="none"
          ></video>
       </div>
       <figcaption class="text-foreground-subtle mt-2 text-center text-sm">
@@ -68,6 +88,7 @@ const { src, poster, caption, landscape = false, muted = false } = Astro.props;
          const video = this.querySelector("video")!;
 
          // Swap the guessed 16:9 or 9:16 frame for the video's real shape.
+         // With preload="none" that happens once the video starts loading.
          const fitToVideo = () => {
             if (video.videoWidth && video.videoHeight) {
                frame.style.aspectRatio = `${video.videoWidth}/${video.videoHeight}`;
@@ -81,7 +102,9 @@ const { src, poster, caption, landscape = false, muted = false } = Astro.props;
          overlay
             ?.querySelector("button")
             ?.addEventListener("click", () => void video.play());
-         video.addEventListener("play", () => overlay?.remove(), {
+         // Wait for the first frame: with nothing preloaded, removing the
+         // poster on "play" would leave a blank frame while the video loads.
+         video.addEventListener("playing", () => overlay?.remove(), {
             once: true,
          });
       }

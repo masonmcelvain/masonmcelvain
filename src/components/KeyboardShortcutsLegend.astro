@@ -1,0 +1,129 @@
+---
+const shortcuts = [
+   { key: "j", label: "↓", description: "scroll down" },
+   { key: "k", label: "↑", description: "scroll up" },
+   { key: "g", label: "↑↑", description: "go to top" },
+   { key: "G", label: "↓↓", description: "go to bottom" },
+];
+---
+
+<!-- Shown by the script below once the page is tall enough to scroll. -->
+<button
+   type="button"
+   id="keyboard-shortcuts-legend"
+   hidden
+   class="fixed top-1/2 right-6 z-50 hidden -translate-y-1/2 cursor-pointer lg:block"
+   aria-label="Dismiss keyboard shortcuts"
+>
+   <div class="border-border bg-surface-elevated/90 rounded-lg border px-4 py-3 shadow-lg backdrop-blur-sm">
+      <ul class="space-y-2 text-sm">
+         {shortcuts.map(({ key, label }) => (
+            <li class="flex items-center gap-3">
+               <kbd class="border-border bg-surface text-foreground-muted inline-flex h-6 w-6 items-center justify-center rounded border font-mono text-xs font-medium">
+                  {key}
+               </kbd>
+               <span class="text-foreground-subtle">{label}</span>
+            </li>
+         ))}
+      </ul>
+   </div>
+</button>
+
+<script>
+   const SCROLL_AMOUNT = 150;
+   const SCROLL_SPEED = 1000; // pixels per second
+   // Max distance the target can be ahead of the current position.
+   const MAX_SCROLL_AHEAD = 150;
+
+   const legend = document.getElementById("keyboard-shortcuts-legend")!;
+   let dismissed = false;
+
+   function updateVisibility() {
+      const scrollable =
+         document.documentElement.scrollHeight > window.innerHeight;
+      legend.hidden = dismissed || !scrollable;
+   }
+
+   legend.addEventListener("click", () => {
+      dismissed = true;
+      updateVisibility();
+   });
+   updateVisibility();
+   window.addEventListener("resize", updateVisibility);
+   // Lazy images and islands change the page height after load.
+   new ResizeObserver(updateVisibility).observe(document.body);
+
+   let animation: { targetY: number; lastTime: number | null } | null = null;
+
+   function animateScroll(timestamp: number) {
+      if (!animation) return;
+      const deltaTime =
+         animation.lastTime === null ? 0 : timestamp - animation.lastTime;
+      animation.lastTime = timestamp;
+
+      const currentScroll = window.scrollY;
+      const remaining = animation.targetY - currentScroll;
+      const moveAmount = (SCROLL_SPEED * deltaTime) / 1000;
+
+      if (Math.abs(remaining) <= moveAmount) {
+         window.scrollTo(0, animation.targetY);
+         animation = null;
+      } else {
+         window.scrollTo(0, currentScroll + Math.sign(remaining) * moveAmount);
+         requestAnimationFrame(animateScroll);
+      }
+   }
+
+   function smoothScrollBy(delta: number) {
+      const maxScroll =
+         document.documentElement.scrollHeight - window.innerHeight;
+      const currentScroll = window.scrollY;
+      const currentTarget = animation?.targetY ?? currentScroll;
+      // Cap how far ahead the target can be from the current position.
+      const target = Math.max(
+         0,
+         Math.min(
+            maxScroll,
+            currentScroll + MAX_SCROLL_AHEAD,
+            Math.max(currentScroll - MAX_SCROLL_AHEAD, currentTarget + delta),
+         ),
+      );
+
+      if (animation) {
+         animation.targetY = target;
+      } else {
+         animation = { targetY: target, lastTime: null };
+         requestAnimationFrame(animateScroll);
+      }
+   }
+
+   window.addEventListener("keydown", (event) => {
+      if (
+         event.target instanceof HTMLInputElement ||
+         event.target instanceof HTMLTextAreaElement ||
+         event.metaKey ||
+         event.ctrlKey ||
+         event.altKey
+      ) {
+         return;
+      }
+
+      switch (event.key) {
+         case "j":
+            smoothScrollBy(SCROLL_AMOUNT);
+            break;
+         case "k":
+            smoothScrollBy(-SCROLL_AMOUNT);
+            break;
+         case "g":
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            break;
+         case "G":
+            window.scrollTo({
+               top: document.documentElement.scrollHeight,
+               behavior: "smooth",
+            });
+            break;
+      }
+   });
+</script>

@@ -1,5 +1,5 @@
 ---
-import { VideoWithCaption as Video } from "@/components/VideoWithCaption";
+import { mediaUrl, videoAnchorId } from "@/lib/media";
 
 type Props = {
    src: string;
@@ -8,6 +8,84 @@ type Props = {
    landscape?: boolean;
    muted?: boolean;
 };
+
+const { src, poster, caption, landscape = false, muted = false } = Astro.props;
 ---
 
-<Video client:visible {...Astro.props} />
+<video-with-caption class="block">
+   <figure id={videoAnchorId(src)} class="my-8 scroll-mt-6">
+      <div
+         data-frame
+         class="not-prose relative w-full max-w-full overflow-hidden rounded-lg sm:mx-auto sm:max-h-[85vh] sm:w-auto"
+         style={{ aspectRatio: landscape ? "16/9" : "9/16" }}
+      >
+         <!-- Poster and play button, removed once the video first plays. -->
+         <div data-overlay>
+            <img
+               src={mediaUrl(poster)}
+               alt=""
+               class="pointer-events-none absolute inset-0 h-full w-full rounded-lg object-cover"
+            />
+            <button
+               type="button"
+               class="group absolute inset-0 flex items-center justify-center focus:outline-none"
+               aria-label="Play video"
+            >
+               <div class="flex h-16 w-16 items-center justify-center rounded-full bg-black/35 ring-white/70 backdrop-blur-lg group-focus-visible:ring-2">
+                  <svg
+                     class="h-11 w-11 translate-x-0.5 text-white"
+                     fill="currentColor"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true"
+                  >
+                     <path d="M8.2 5.8C7.4 5.2 6.5 5.8 6.5 6.8v10.4c0 1 .9 1.6 1.7 1l10.1-5.2c.7-.4.7-1.4 0-1.8L8.2 5.8z"></path>
+                  </svg>
+               </div>
+            </button>
+         </div>
+         {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- No caption tracks available */}
+         <video
+            src={mediaUrl(src)}
+            poster={mediaUrl(poster)}
+            class="h-full w-full object-contain"
+            muted={muted}
+            controls
+            playsinline
+            preload="metadata"
+         ></video>
+      </div>
+      <figcaption class="text-foreground-subtle mt-2 text-center text-sm">
+         {caption}
+      </figcaption>
+   </figure>
+</video-with-caption>
+
+<script>
+   class VideoWithCaption extends HTMLElement {
+      connectedCallback() {
+         const frame = this.querySelector<HTMLElement>("[data-frame]")!;
+         const overlay = this.querySelector<HTMLElement>("[data-overlay]");
+         const video = this.querySelector("video")!;
+
+         // Swap the guessed 16:9 or 9:16 frame for the video's real shape.
+         const fitToVideo = () => {
+            if (video.videoWidth && video.videoHeight) {
+               frame.style.aspectRatio = `${video.videoWidth}/${video.videoHeight}`;
+            }
+         };
+         if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
+            fitToVideo();
+         }
+         video.addEventListener("loadedmetadata", fitToVideo);
+
+         overlay
+            ?.querySelector("button")
+            ?.addEventListener("click", () => void video.play());
+         video.addEventListener("play", () => overlay?.remove(), {
+            once: true,
+         });
+      }
+   }
+
+   customElements.define("video-with-caption", VideoWithCaption);
+</script>

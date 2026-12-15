@@ -2,7 +2,7 @@
 import { getCollection, render } from "astro:content";
 import { formatPostDate } from "@/lib/dates";
 import { mediaUrl } from "@/lib/media";
-import { TableOfContents } from "@/components/TableOfContents";
+import TableOfContents from "@/components/TableOfContents.astro";
 import { mdxComponents } from "@/components/mdx";
 import ImageWithCaption from "@/components/mdx/ImageWithCaption.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -46,6 +46,6 @@ const toc = headings
       <div class="prose prose-lg prose-a:text-blue-600 prose-headings:scroll-mt-6 dark:prose-invert dark:prose-a:text-blue-400 max-w-none">
          <Content components={mdxComponents} />
       </div>
-      {toc.length >= 2 && <TableOfContents client:idle entries={toc} />}
+      {toc.length >= 2 && <TableOfContents entries={toc} />}
    </article>
 </BaseLayout>

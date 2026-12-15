@@ -18,6 +18,16 @@ jobs:
            run: pnpm install
          - name: Install Chromium
            run: pnpm exec playwright install --with-deps chromium
+         # Encoded images and downloaded R2 originals. A cold build takes about
+         # three times as long as a warm one, mostly encoding AVIF. Astro's
+         # cache keys leave out the encoder options in astro.config.mjs, so a
+         # config change starts a fresh cache instead of restoring stale files.
+         - name: Cache optimized images
+           uses: actions/cache@v6.1.0
+           with:
+              path: node_modules/.astro
+              key: astro-${{ hashFiles('astro.config.mjs', 'pnpm-lock.yaml') }}-${{ hashFiles('src/content/**', 'src/assets/**', 'src/components/**', 'src/pages/**') }}
+              restore-keys: astro-${{ hashFiles('astro.config.mjs', 'pnpm-lock.yaml') }}-
          - name: Build
            run: pnpm build
          # The preview worker needs the action's secrets defined. Tests never

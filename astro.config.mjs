@@ -4,7 +4,12 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { sentryAstro as sentry } from "@sentry/astro/integration";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig, envField, fontProviders } from "astro/config";
+import {
+   defineConfig,
+   envField,
+   fontProviders,
+   sharpImageService,
+} from "astro/config";
 
 // Unicode range of Fontsource's latin subset, the only one served. The site's
 // text is English; the rest (emoji, arrows) is outside every subset and comes
@@ -123,6 +128,19 @@ export default defineConfig({
       plugins: [tailwindcss()],
    },
    image: {
+      // Encoder defaults for every image that sets no `quality`. AVIF q60
+      // looks about as close to the source as WebP q80 and is 20–35% smaller
+      // (#1434). Effort 2 gives the same size as Sharp's default of 4 in a
+      // fraction of the time.
+      //
+      // Astro's cache keys and output file names don't include these
+      // options. After changing them, clear node_modules/.astro so cached
+      // files are re-encoded, and expect browsers to keep the old files under
+      // the old names (they're served as immutable).
+      service: sharpImageService({
+         webp: { quality: 80 },
+         avif: { quality: 60, effort: 2 },
+      }),
       // Post images live in R2. Astro downloads and optimizes them at build
       // time; only this host and the blog prefix are allowed.
       remotePatterns: [

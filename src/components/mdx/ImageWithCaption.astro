@@ -1,5 +1,5 @@
 ---
-import { Image, inferRemoteSize } from "astro:assets";
+import { Picture, inferRemoteSize } from "astro:assets";
 import { mediaUrl, postImageSizes, postImageWidths } from "@/lib/media";
 
 type Props = {
@@ -23,7 +23,9 @@ const { width, height } = await inferRemoteSize(url);
       class="not-prose relative w-full max-w-full overflow-hidden rounded-lg sm:mx-auto sm:max-h-[85vh] sm:w-auto"
       style={{ aspectRatio: `${width}/${height}` }}
    >
-      <Image
+      <Picture
+         formats={["avif"]}
+         fallbackFormat="webp"
          src={url}
          width={width}
          height={height}

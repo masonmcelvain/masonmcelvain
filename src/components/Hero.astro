@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import Ramen from "@/assets/images/ramen.jpg";
 
 const h1Class = "text-2xl/8 sm:text-3xl/9 md:text-4xl/9 lg:text-5xl/9";
@@ -18,7 +18,9 @@ const h1Class = "text-2xl/8 sm:text-3xl/9 md:text-4xl/9 lg:text-5xl/9";
       </span>
    </div>
    <div class="relative h-[200px] w-[200px] overflow-hidden rounded-full lg:h-[375px] lg:w-[375px]">
-      <Image
+      <Picture
+         formats={["avif"]}
+         fallbackFormat="webp"
          src={Ramen}
          alt="Enjoying ramen at Lone Peak"
          title="Enjoying ramen at Lone Peak"

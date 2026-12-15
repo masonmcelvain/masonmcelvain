@@ -1,5 +1,5 @@
 ---
-import { Image, inferRemoteSize } from "astro:assets";
+import { Picture, inferRemoteSize } from "astro:assets";
 import { mediaUrl, postImageSizes, postImageWidths } from "@/lib/media";
 
 type Props = {
@@ -57,7 +57,9 @@ const navButtonClass =
                               img.orientation === "landscape" ? "4/3" : "3/4",
                         }}
                      >
-                        <Image
+                        <Picture
+                           formats={["avif"]}
+                           fallbackFormat="webp"
                            src={sources[index]!.url}
                            width={sources[index]!.width}
                            height={sources[index]!.height}

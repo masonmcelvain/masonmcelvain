@@ -14,8 +14,8 @@
  *
  * Videos: an AV1 and an H.264 MP4, capped at 1440 px on the short edge, with
  * HDR tone-mapped to SDR. Each variant gets the highest CRF (smallest file)
- * whose full-length VMAF averages MIN_VMAF, with no one-second stretch below
- * MIN_VMAF_WORST_SECOND. The AV1 file is dropped if it isn't smaller than the
+ * that keeps full-length VMAF close to the original's (see vmafTargets). The
+ * AV1 file is dropped if it isn't smaller than the
  * H.264 one. The poster is the first frame, or <name>.poster.jpeg when that
  * exists.
  *
@@ -49,11 +49,10 @@ const VIDEO_RECIPE = 1;
 
 const MAX_IMAGE_WIDTH = 2200; // The widest post image variant we serve.
 const MAX_SHORT_EDGE = 1440;
+// VMAF targets; see vmafTargets.
 const MIN_VMAF = 96;
-// Catches a stretch that visibly falls apart. A per-frame percentile doesn't
-// work here: on a 4-second clip the 1st percentile is the second-worst frame,
-// and chasing one invisible frame inflated a file past its source's size.
-const MIN_VMAF_WORST_SECOND = 92;
+const MAX_BELOW_CEILING = 2;
+const MAX_WORST_SECOND_DROP = 4;
 const KEYFRAME_SECONDS = 5;
 const MAX_CRF_RETRIES = 4;
 
@@ -73,6 +72,8 @@ type Codec = {
    searchArgs: string[];
    /** The same settings as ffmpeg output flags. */
    encodeArgs: string[];
+   /** Where to start when ab-av1's sample search finds nothing. */
+   fallbackCrf: number;
    /** How far to lower the CRF when the full encode misses the target. */
    crfStep: number;
    /** SVT-AV1 through ffmpeg only takes whole CRFs. */
@@ -86,6 +87,7 @@ const CODECS: Codec[] = [
       pixFmt: "yuv420p10le",
       searchArgs: ["--preset", "5"],
       encodeArgs: ["-preset", "5"],
+      fallbackCrf: 30,
       crfStep: 2,
       wholeCrf: true,
    },
@@ -95,6 +97,7 @@ const CODECS: Codec[] = [
       pixFmt: "yuv420p",
       searchArgs: ["--preset", "slow", "--enc", "profile:v=high"],
       encodeArgs: ["-preset", "slow", "-profile:v", "high"],
+      fallbackCrf: 21,
       crfStep: 1,
       wholeCrf: false,
    },
@@ -200,6 +203,8 @@ type Probe = {
    duration: number;
    hdr: boolean;
    hasAudio: boolean;
+   /** H.264 8-bit 4:2:0 SDR with AAC or no audio: browsers play it as is. */
+   webReady: boolean;
 };
 
 async function processVideo(
@@ -237,7 +242,19 @@ async function processVideo(
       for (const codec of CODECS) {
          encodes.push(await encodeVariant(file, key, probe, codec, filter));
       }
-      const h264 = encodes.find((e) => e.variant.key.endsWith(".h264.mp4"))!;
+      const h264Index = encodes.findIndex((e) =>
+         e.variant.key.endsWith(".h264.mp4"),
+      );
+      if (probe.webReady && width === probe.width && height === probe.height) {
+         const copy = await copyOriginal(file, key);
+         if (copy.variant.bytes < encodes[h264Index]!.variant.bytes) {
+            console.log(
+               `  serving the original stream (${formatBytes(copy.variant.bytes)}) instead of the H.264 encode`,
+            );
+            encodes[h264Index] = copy;
+         }
+      }
+      const h264 = encodes[h264Index]!;
       variants = [];
       for (const { variant, data } of encodes) {
          if (variant !== h264.variant && variant.bytes >= h264.variant.bytes) {
@@ -276,7 +293,7 @@ async function processVideo(
    return variants
       .map(
          (v) =>
-            `${v.key.split(".").at(-2)} ${formatBytes(v.bytes)} (${Math.round((v.bytes / source) * 100)}%), VMAF ${v.vmaf.mean}/${v.vmaf.worstSecond}`,
+            `${v.key.split(".").at(-2)} ${formatBytes(v.bytes)} (${Math.round((v.bytes / source) * 100)}%), ${v.vmaf ? `VMAF ${v.vmaf.mean} of ${v.vmaf.ceiling}` : "the original stream"}`,
       )
       .join("; ");
 }
@@ -291,17 +308,27 @@ async function encodeVariant(
    filter: (pixFmt: string) => string,
 ): Promise<Encode> {
    const vf = filter(codec.pixFmt);
-   const found = await searchCrf(file, codec, vf);
+   const ceiling = await vmafScores(file, undefined, vf);
+   const target = vmafTargets(ceiling.mean);
+   const found = await searchCrf(file, codec, vf, target.mean);
    let crf = codec.wholeCrf ? Math.floor(found) : Math.round(found * 10) / 10;
 
    const out = path.join(WORK_DIR, `${path.basename(key)}.${codec.name}.mp4`);
    for (let attempt = 0; ; attempt++) {
       await encodeVideo(file, out, probe, codec, vf, crf);
-      const vmaf = await measureVmaf(out, file, vf, probe.fps);
+      const scores = await vmafScores(file, out, vf);
+      const vmaf = {
+         mean: round(scores.mean),
+         ceiling: round(ceiling.mean),
+         worstSecondDrop: round(
+            worstSecondDrop(scores.frames, ceiling.frames, probe.fps),
+         ),
+      };
       const passed =
-         vmaf.mean >= MIN_VMAF && vmaf.worstSecond >= MIN_VMAF_WORST_SECOND;
+         vmaf.mean >= target.mean &&
+         vmaf.worstSecondDrop <= target.worstSecondDrop;
       console.log(
-         `  ${codec.name} crf ${crf}: VMAF ${vmaf.mean} mean, ${vmaf.worstSecond} worst second${passed ? "" : " (below target)"}`,
+         `  ${codec.name} crf ${crf}: VMAF ${vmaf.mean} (target ${round(target.mean)} of ${vmaf.ceiling}), worst second ${vmaf.worstSecondDrop} below${passed ? "" : " (below target)"}`,
       );
       if (passed || attempt === MAX_CRF_RETRIES) {
          if (!passed) {
@@ -309,7 +336,7 @@ async function encodeVariant(
          }
          const data = await fs.readFile(out);
          const objectKey = hashedKey(key, data, `.${codec.name}.mp4`);
-         const type = `video/mp4; codecs="${await codecString(out, codec)}${probe.hasAudio ? ", mp4a.40.2" : ""}"`;
+         const type = await codecString(out, codec.name);
          await fs.rm(out);
          return {
             variant: { key: objectKey, type, crf, bytes: data.length, vmaf },
@@ -320,8 +347,54 @@ async function encodeVariant(
    }
 }
 
-/** ab-av1 samples the clip to find the CRF that should hit MIN_VMAF. */
-async function searchCrf(file: string, codec: Codec, vf: string) {
+/**
+ * Each clip is held to its own ceiling: the VMAF of the original against
+ * itself. Identical frames don't score 100 when there's a lot of motion
+ * (handheld climbing clips top out around 95), so a fixed target can be out
+ * of reach. The mean has to reach MIN_VMAF, or MAX_BELOW_CEILING under the
+ * ceiling when that's lower. No one-second stretch may fall more than
+ * MAX_WORST_SECOND_DROP further below the original than the mean target
+ * allows, which catches a section that visibly falls apart.
+ */
+function vmafTargets(ceiling: number) {
+   const mean = Math.min(MIN_VMAF, ceiling - MAX_BELOW_CEILING);
+   return { mean, worstSecondDrop: ceiling - mean + MAX_WORST_SECOND_DROP };
+}
+
+/**
+ * The most an encode's one-second average falls below the original's own
+ * score over the same second. A per-frame percentile doesn't work here: on a
+ * 4-second clip the 1st percentile is the second-worst frame, and chasing one
+ * invisible frame inflated a file past its source's size.
+ */
+function worstSecondDrop(scores: number[], ceiling: number[], fps: number) {
+   if (scores.length !== ceiling.length) {
+      fail(
+         `The encode has ${scores.length} frames but the original has ${ceiling.length}, so VMAF compared the wrong frames.`,
+      );
+   }
+   const drops = scores.map((score, i) => ceiling[i]! - score);
+   const window = Math.min(drops.length, Math.max(1, Math.round(fps)));
+   let sum = drops.slice(0, window).reduce((a, b) => a + b, 0);
+   let worst = sum;
+   for (let i = window; i < drops.length; i++) {
+      sum += drops[i]! - drops[i - window]!;
+      worst = Math.max(worst, sum);
+   }
+   return worst / window;
+}
+
+/**
+ * ab-av1 samples the clip to find the CRF that should hit the target. Its
+ * sample scores don't always match a full encode's, and on hard clips it can
+ * find nothing, so the full-encode loop has the last word.
+ */
+async function searchCrf(
+   file: string,
+   codec: Codec,
+   vf: string,
+   minVmaf: number,
+) {
    const { stdout } = await run(
       "ab-av1",
       [
@@ -332,7 +405,7 @@ async function searchCrf(file: string, codec: Codec, vf: string) {
          ...["--pix-format", codec.pixFmt],
          ...["--vfilter", vf],
          ...["--keyint", `${KEYFRAME_SECONDS}s`],
-         ...["--min-vmaf", String(MIN_VMAF)],
+         ...["--min-vmaf", minVmaf.toFixed(2)],
          // Never give up on size: a small source can need a bigger encode.
          ...["--max-encoded-percent", "1000"],
          ...["--temp-dir", WORK_DIR],
@@ -340,13 +413,18 @@ async function searchCrf(file: string, codec: Codec, vf: string) {
          "--quiet",
       ],
       { maxBuffer: MAX_BUFFER },
-   );
+   ).catch((error: { stdout?: string }) => ({ stdout: error.stdout ?? "" }));
    const done = stdout
       .split("\n")
       .filter((line) => line.startsWith("{"))
       .map((line) => JSON.parse(line) as { type: string; crf: number })
       .findLast((message) => message.type === "crf-search-done");
-   if (!done) fail(`ab-av1 found no CRF for ${file}:\n${stdout}`);
+   if (!done) {
+      console.warn(
+         `  ${codec.name}: ab-av1 found no CRF, starting at ${codec.fallbackCrf}`,
+      );
+      return codec.fallbackCrf;
+   }
    return done.crf;
 }
 
@@ -364,6 +442,9 @@ async function encodeVideo(
       // Drops the location and device metadata phones embed.
       ...["-map_metadata", "-1", "-map_chapters", "-1"],
       ...["-vf", vf],
+      // Keep every frame and its timestamp. Phone video has a variable frame
+      // rate, and dropped or doubled frames would throw off vmafScores.
+      ...["-fps_mode", "passthrough"],
       ...["-c:v", codec.encoder, ...codec.encodeArgs],
       ...["-crf", String(crf)],
       ...["-g", String(Math.round(probe.fps * KEYFRAME_SECONDS))],
@@ -374,14 +455,14 @@ async function encodeVideo(
 }
 
 /**
- * VMAF of the whole encode against the original after the same scaling and
- * tone-mapping, so it measures the encode alone.
+ * Per-frame VMAF against the original after the same scaling and
+ * tone-mapping, so it measures the encode alone. Without an encode, it scores
+ * the original against itself, which is the clip's ceiling.
  */
-async function measureVmaf(
-   encoded: string,
+async function vmafScores(
    original: string,
+   encoded: string | undefined,
    vf: string,
-   fps: number,
 ) {
    const log = path.join(WORK_DIR, "vmaf.json");
    const [w, h] = vf
@@ -394,13 +475,21 @@ async function measureVmaf(
       Math.max(w, h) < 1728 && Math.min(w, h) < 972
          ? `,scale=${w > h ? "1920:-2" : "-2:1920"}:flags=bicubic`
          : "";
+   // Pair frames by index. Pairing by timestamp drifts by a frame on
+   // variable-frame-rate phone video, which capped one clip's lossless encode
+   // at 94.9 against a 97.8 ceiling.
+   const byIndex = "settb=1/30,setpts=N";
+   const reference = `${vf},format=yuv420p10le${upscale},${byIndex}`;
+   const vmaf = `libvmaf=log_fmt=json:log_path=${log}:n_threads=${os.availableParallelism()}`;
    await ffmpeg([
-      ...["-i", encoded, "-i", original],
+      ...(encoded ? ["-i", encoded] : []),
+      ...["-i", original],
       ...[
          "-lavfi",
-         `[0:v]format=yuv420p10le${upscale},setpts=PTS-STARTPTS[d];` +
-            `[1:v]${vf},format=yuv420p10le${upscale},setpts=PTS-STARTPTS[r];` +
-            `[d][r]libvmaf=log_fmt=json:log_path=${log}:n_threads=${os.availableParallelism()}`,
+         encoded
+            ? `[0:v]format=yuv420p10le${upscale},${byIndex}[d];` +
+              `[1:v]${reference}[r];[d][r]${vmaf}`
+            : `[0:v]${reference},split[d][r];[d][r]${vmaf}`,
       ],
       ...["-f", "null", "-"],
    ]);
@@ -409,32 +498,64 @@ async function measureVmaf(
       pooled_metrics: { vmaf: { mean: number } };
    };
    await fs.rm(log);
-   const scores = result.frames.map((f) => f.metrics.vmaf);
-   // The lowest average over any run of one second's worth of frames.
-   const window = Math.min(scores.length, Math.max(1, Math.round(fps)));
-   let sum = scores.slice(0, window).reduce((a, b) => a + b, 0);
-   let worst = sum;
-   for (let i = window; i < scores.length; i++) {
-      sum += scores[i]! - scores[i - window]!;
-      worst = Math.min(worst, sum);
-   }
-   const round = (n: number) => Math.round(n * 100) / 100;
    return {
-      mean: round(result.pooled_metrics.vmaf.mean),
-      worstSecond: round(worst / window),
+      mean: result.pooled_metrics.vmaf.mean,
+      frames: result.frames.map((f) => f.metrics.vmaf),
    };
 }
 
-/** The codecs parameter of a `<source type>`, read from the encode. */
-async function codecString(file: string, codec: Codec) {
-   const { streams } = await ffprobe(file, ["-select_streams", "v:0"]);
-   const level = Number(streams[0]!.level);
-   if (codec.name === "av1") {
-      // Main profile, seq_level_idx, Main tier, 10-bit.
-      return `av01.0.${String(level).padStart(2, "0")}M.10`;
-   }
-   // High profile (100 = 0x64) with no constraint flags.
-   return `avc1.6400${level.toString(16).padStart(2, "0")}`;
+function round(n: number) {
+   return Math.round(n * 100) / 100;
+}
+
+/** avc1 profile_idc and constraint flags, in hex, by ffprobe's name. */
+const H264_PROFILES: Record<string, string> = {
+   "Constrained Baseline": "42E0",
+   Main: "4D40",
+   High: "6400",
+};
+
+/** The codecs parameter of a `<source type>`, read from the file. */
+async function codecString(file: string, codec: Codec["name"]) {
+   const { streams } = await ffprobe(file, []);
+   const video = streams.find((s) => s.codec_type === "video")!;
+   const hasAudio = streams.some((s) => s.codec_type === "audio");
+   const level = Number(video.level);
+   const codecs =
+      codec === "av1"
+         ? // Main profile, seq_level_idx, Main tier, 10-bit.
+           `av01.0.${String(level).padStart(2, "0")}M.10`
+         : `avc1.${H264_PROFILES[video.profile ?? ""] ?? "6400"}${level.toString(16).padStart(2, "0")}`;
+   return `video/mp4; codecs="${codecs}${hasAudio ? ", mp4a.40.2" : ""}"`;
+}
+
+/**
+ * The original's own streams in a fresh MP4: no re-encode, just +faststart
+ * and without the phone's metadata and extra data tracks. Some phone exports
+ * are already small enough that a re-encode close to them is bigger.
+ */
+async function copyOriginal(file: string, key: string): Promise<Encode> {
+   const out = path.join(WORK_DIR, `${path.basename(key)}.copy.mp4`);
+   await ffmpeg([
+      ...["-i", file],
+      ...["-map", "0:v:0", "-map", "0:a:0?"],
+      ...["-map_metadata", "-1", "-map_chapters", "-1"],
+      ...["-c", "copy", "-movflags", "+faststart"],
+      out,
+   ]);
+   const data = await fs.readFile(out);
+   const type = await codecString(out, "h264");
+   await fs.rm(out);
+   return {
+      variant: {
+         key: hashedKey(key, data, ".h264.mp4"),
+         type,
+         crf: null,
+         bytes: data.length,
+         vmaf: null,
+      },
+      data,
+   };
 }
 
 async function firstFrame(file: string, vf: string) {
@@ -498,18 +619,31 @@ async function probeVideo(file: string): Promise<Probe> {
    );
    const turned = Math.abs(rotation) % 180 === 90;
    const [num, den] = (video.avg_frame_rate ?? "30/1").split("/").map(Number);
+   const hdr = ["smpte2084", "arib-std-b67"].includes(
+      video.color_transfer ?? "",
+   );
+   const audio = streams.find((s) => s.codec_type === "audio");
    return {
       width: turned ? video.height : video.width,
       height: turned ? video.width : video.height,
       fps: num && den ? num / den : 30,
       duration: Number(format.duration),
-      hdr: ["smpte2084", "arib-std-b67"].includes(video.color_transfer ?? ""),
-      hasAudio: streams.some((s) => s.codec_type === "audio"),
+      hdr,
+      hasAudio: Boolean(audio),
+      webReady:
+         video.codec_name === "h264" &&
+         video.pix_fmt === "yuv420p" &&
+         Boolean(H264_PROFILES[video.profile ?? ""]) &&
+         !hdr &&
+         (!audio || audio.codec_name === "aac"),
    };
 }
 
 type FfprobeStream = {
    codec_type?: string;
+   codec_name?: string;
+   profile?: string;
+   pix_fmt?: string;
    width?: number;
    height?: number;
    level?: number;

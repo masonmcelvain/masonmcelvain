@@ -23,10 +23,15 @@ export type VideoVariant = {
    key: string;
    /** A `<source type>` value, codecs included. */
    type: string;
-   crf: number;
+   /** null when the original's stream is served as is. */
+   crf: number | null;
    bytes: number;
-   /** Full-length VMAF: the mean, and the lowest one-second average. */
-   vmaf: { mean: number; worstSecond: number };
+   /**
+    * Full-length VMAF: the mean, the original's score against itself, and the
+    * most any one-second stretch fell below the original there. null when
+    * the original's stream is served as is.
+    */
+   vmaf: { mean: number; ceiling: number; worstSecondDrop: number } | null;
 };
 
 export type VideoEntry = {

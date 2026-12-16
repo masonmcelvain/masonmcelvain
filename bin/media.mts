@@ -1,9 +1,9 @@
 /**
  * The media pipeline. Encodes the originals in media/<dir> for the web,
  * uploads the results to R2 under content-hashed names, and records them in
- * src/data/media.json, keyed by their path under media/. MDX keeps referring
- * to the original's path ("/blog/fall-26/rafting.mp4"), and the components
- * look it up in the manifest.
+ * src/data/media.json, keyed by their path under media/ (with .mp4 for every
+ * video). MDX refers to that path ("/blog/fall-26/rafting.mp4"), and the
+ * components look it up in the manifest.
  *
  *   pnpm media blog/fall-26             encode and upload what's new or changed
  *   pnpm media blog/fall-26 --dry-run   list what would happen
@@ -128,9 +128,16 @@ async function main() {
    if (files.length === 0) fail(`No images or videos in ${root}`);
 
    const manifest = await readManifest();
-   const summary: string[] = [];
+   const keys = new Map<string, string>();
    for (const file of files) {
-      const key = path.relative(MEDIA_DIR, file).split(path.sep).join("/");
+      const key = manifestKey(file);
+      if (keys.has(key))
+         fail(`${keys.get(key)} and ${file} both map to ${key}`);
+      keys.set(key, file);
+   }
+
+   const summary: string[] = [];
+   for (const [key, file] of keys) {
       const result = isVideo(file)
          ? await processVideo(file, key, manifest, options)
          : await processImage(file, key, manifest, options);
@@ -619,6 +626,17 @@ async function listOriginals(root: string) {
       else console.warn(`Skipping ${file}: not an image or video`);
    }
    return files.sort();
+}
+
+/**
+ * The file's path under media/. Videos always end in .mp4, whatever the
+ * camera wrote (rafting.MOV → rafting.mp4), since that's what the site serves
+ * and what older posts already use.
+ */
+function manifestKey(file: string) {
+   const key = path.relative(MEDIA_DIR, file).split(path.sep).join("/");
+   if (!isVideo(file)) return key;
+   return `${key.slice(0, key.length - path.extname(key).length)}.mp4`;
 }
 
 function isVideo(file: string) {

@@ -49,7 +49,10 @@ export type VideoEntry = {
 
 export type MediaEntry = ImageEntry | VideoEntry;
 
-/** Keyed by the path under media/, e.g. "blog/fall-26/rafting.mp4". */
+/**
+ * Keyed by the path under media/, e.g. "blog/fall-26/rafting.mp4". Video keys
+ * always end in .mp4, even when the original is rafting.MOV.
+ */
 export type MediaManifest = Record<string, MediaEntry>;
 
 const entries = manifest as MediaManifest;

@@ -48,7 +48,7 @@ export type VideoEntry = {
       /** sha256 of the `<name>.poster.*` override, or "first-frame". */
       source: string;
    };
-   /** In the order browsers should try them: AV1 first, then H.264. */
+   /** In the order browsers should try them. For now just one H.264 file. */
    variants: VideoVariant[];
 };
 

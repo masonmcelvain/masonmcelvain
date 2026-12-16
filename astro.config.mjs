@@ -2,7 +2,6 @@
 import cloudflare from "@astrojs/cloudflare";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import { sentryAstro as sentry } from "@sentry/astro/integration";
 import tailwindcss from "@tailwindcss/vite";
 import {
    defineConfig,
@@ -48,28 +47,7 @@ export default defineConfig({
    }),
    // Nothing uses sessions; skip provisioning a KV namespace for them.
    session: false,
-   integrations: [
-      mdx(),
-      sitemap(),
-      sentry({
-         org: "masonmcelvain",
-         project: "masonmcelvain",
-         authToken: process.env.SENTRY_AUTH_TOKEN,
-         telemetry: false,
-         // Server errors only. The browser SDK would add ~30 KB (gzipped) to
-         // every page of a static blog that has little to go wrong client-side.
-         enabled: { client: false, server: true },
-         sourcemaps: {
-            // The Cloudflare adapter writes its build output here, not to
-            // dist/, where Sentry looks by default.
-            assets: [".cloudflare/output/v1/workers/default/**/*"],
-            // Keep client maps out of the public static assets.
-            filesToDeleteAfterUpload: [
-               ".cloudflare/output/v1/workers/default/assets/**/*.map",
-            ],
-         },
-      }),
-   ],
+   integrations: [mdx(), sitemap()],
    // Astro serves the fonts, writes their @font-face rules, and generates
    // metric-matched fallbacks to limit layout shift while they load.
    fonts: [
@@ -160,11 +138,6 @@ export default defineConfig({
          RESEND_AUDIENCE_ID: envField.string({
             context: "server",
             access: "secret",
-         }),
-         PUBLIC_SENTRY_DSN: envField.string({
-            context: "client",
-            access: "public",
-            optional: true,
          }),
       },
    },

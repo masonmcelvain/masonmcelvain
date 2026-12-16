@@ -1,0 +1,405 @@
+---
+import { Picture } from "astro:assets";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+   mediaUrl,
+   postImageSizes,
+   postImageWidths,
+   videoEntry,
+} from "@/lib/media";
+import { mediaSize } from "@/lib/media-size";
+
+// Dense photos and high-motion clips, where a lossy encode shows first.
+// Override with ?src=/blog/x/y.jpg&src=/blog/x/z.mp4.
+const DEFAULT_SAMPLES = [
+   "/blog/red-rocks-25/stratocaster.jpg",
+   "/blog/sublime-spring-26/craggin.jpg",
+   "/blog/fall-26/raft-camp.jpeg",
+   "/blog/fall-26/dean-problem.mp4",
+   "/blog/sublime-spring-26/knees-out.mp4",
+];
+
+const requested = Astro.url.searchParams.getAll("src");
+const samples = await Promise.all(
+   (requested.length ? requested : DEFAULT_SAMPLES).map(async (src) => {
+      if (!src.endsWith(".mp4")) {
+         return { kind: "image" as const, src, ...(await mediaSize(src)) };
+      }
+      const entry = videoEntry(src);
+      const variant = entry?.variants[0];
+      return {
+         kind: "video" as const,
+         src,
+         // Videos from before the pipeline are checked against a local
+         // encode from `pnpm media <dir> --no-upload`.
+         encodeUrl: variant
+            ? mediaUrl(variant.key)
+            : `/dev/media/encode?src=${encodeURIComponent(src)}`,
+         ratio: entry ? `${entry.width}/${entry.height}` : undefined,
+         about: variant
+            ? [
+                 `${(variant.bytes / 1e6).toFixed(1)} MB`,
+                 variant.crf === null
+                    ? "original stream"
+                    : `CRF ${variant.crf}`,
+                 variant.vmaf &&
+                    `VMAF ${variant.vmaf.mean} of ${variant.vmaf.ceiling}, worst second ${variant.vmaf.worstSecondDrop} below`,
+              ]
+                 .filter(Boolean)
+                 .join(" · ")
+            : "local encode",
+      };
+   }),
+);
+const original = (src: string, width?: number) =>
+   `/dev/media/original?src=${encodeURIComponent(src)}${width ? `&w=${width}` : ""}`;
+---
+
+<BaseLayout title="Media check" noindex>
+   <header class="mb-6">
+      <h1 class="text-3xl font-bold">Media check</h1>
+      <p class="text-foreground-subtle mt-2 text-sm">
+         Each frame is drawn like a post image, so the browser picks the variant
+         a reader on this device gets. Tap a frame (or press
+         <kbd>f</kbd>) to flip between what we serve and the original at the
+         same width. Side by side shows both at one image pixel per screen
+         pixel.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2 text-sm" role="group">
+         <button type="button" data-mode="flip" aria-pressed="true">
+            Flip
+         </button>
+         <button type="button" data-mode="side" aria-pressed="false">
+            Side by side
+         </button>
+         <button type="button" data-format aria-pressed="false">
+            WebP fallback
+         </button>
+      </div>
+   </header>
+
+   {samples.map((sample) => (
+      <media-sample
+         class="my-12 block"
+         data-kind={sample.kind}
+         data-src={sample.src}
+      >
+         <p class="font-mono text-sm">{sample.src}</p>
+         <p class="text-foreground-subtle font-mono text-xs" data-info>
+            {sample.kind === "video" ? sample.about : "…"}
+         </p>
+         {sample.kind === "image" ? (
+            <>
+               <div
+                  data-flip
+                  class="relative mt-2 w-full cursor-pointer max-w-full overflow-hidden rounded-lg sm:mx-auto sm:max-h-[85vh] sm:w-auto"
+                  style={{ aspectRatio: `${sample.width}/${sample.height}` }}
+               >
+                  <Picture
+                     formats={["avif"]}
+                     fallbackFormat="webp"
+                     src={mediaUrl(sample.src)}
+                     width={sample.width}
+                     height={sample.height}
+                     widths={postImageWidths(sample.width)}
+                     sizes={postImageSizes(sample.width / sample.height)}
+                     alt=""
+                     class="absolute inset-0 h-full w-full object-contain"
+                  />
+                  <img
+                     data-reference
+                     alt=""
+                     class="absolute inset-0 hidden h-full w-full object-contain"
+                  />
+                  <span
+                     data-label
+                     class="absolute top-2 left-2 rounded bg-black/60 px-2 py-1 font-mono text-xs text-white"
+                  >
+                     served
+                  </span>
+               </div>
+               <div data-side class="mt-2 hidden grid-cols-2 gap-2">
+                  {["served", "original"].map((label) => (
+                     <figure>
+                        <div class="h-[70vh] overflow-auto rounded-lg">
+                           <img data-pane={label} alt="" class="max-w-none" />
+                        </div>
+                        <figcaption class="mt-1 font-mono text-xs">
+                           {label}
+                        </figcaption>
+                     </figure>
+                  ))}
+               </div>
+            </>
+         ) : (
+            <>
+               <button
+                  type="button"
+                  data-flip-video
+                  class="mt-2 text-sm underline"
+               >
+                  Flip
+               </button>
+               <div data-videos class="mt-2 grid gap-2">
+                  {[
+                     ["served", sample.encodeUrl],
+                     ["original", original(sample.src)],
+                  ].map(([label, url]) => (
+                     <figure data-pane={label} class="bg-background">
+                        <div
+                           class="relative w-full overflow-hidden rounded-lg sm:max-h-[85vh]"
+                           style={
+                              sample.ratio
+                                 ? { aspectRatio: sample.ratio }
+                                 : undefined
+                           }
+                        >
+                           <video
+                              src={url}
+                              muted
+                              playsinline
+                              preload="auto"
+                              controls={label === "served"}
+                              class="h-full w-full object-contain"
+                           />
+                        </div>
+                        <figcaption class="mt-1 font-mono text-xs">
+                           {label}
+                        </figcaption>
+                     </figure>
+                  ))}
+               </div>
+            </>
+         )}
+      </media-sample>
+   ))}
+</BaseLayout>
+
+<style>
+   [aria-pressed] {
+      border: 1px solid currentColor;
+      border-radius: 0.375rem;
+      padding: 0.25rem 0.75rem;
+   }
+   [aria-pressed="true"] {
+      background: var(--color-foreground, currentColor);
+      color: var(--color-background, white);
+   }
+</style>
+
+<script>
+   type Mode = "flip" | "side";
+   let mode: Mode = "flip";
+   let webp = false;
+   const samples = () => [
+      ...document.querySelectorAll<MediaSample>("media-sample"),
+   ];
+
+   const kb = (bytes: number) =>
+      bytes >= 1e6
+         ? `${(bytes / 1e6).toFixed(2)} MB`
+         : `${Math.round(bytes / 1e3)} KB`;
+
+   class MediaSample extends HTMLElement {
+      showOriginal = false;
+      served?: { url: URL; width: number };
+      pinned = false;
+      renders = 0;
+
+      connectedCallback() {
+         if (this.dataset.kind === "image") this.setUpImage();
+         else this.setUpVideo();
+         this.querySelector("[data-flip]")?.addEventListener("click", () =>
+            this.flip(),
+         );
+      }
+
+      flip() {
+         this.showOriginal = !this.showOriginal;
+         this.render();
+      }
+
+      // The browser picks a variant from the <picture>. Read which width it
+      // chose, and fetch the original at that width.
+      setUpImage() {
+         const img = this.querySelector<HTMLImageElement>("picture img")!;
+         const onLoad = () => {
+            if (this.served) return;
+            const url = new URL(img.currentSrc);
+            this.served = { url, width: Number(url.searchParams.get("w")) };
+            this.render();
+         };
+         if (img.complete && img.currentSrc) onLoad();
+         else img.addEventListener("load", onLoad, { once: true });
+      }
+
+      async render() {
+         if (this.dataset.kind === "video") return this.renderVideo();
+         if (!this.served) return;
+         const { width } = this.served;
+         const served = new URL(this.served.url);
+         if (webp) served.searchParams.set("f", "webp");
+         const original = `/dev/media/original?src=${encodeURIComponent(this.dataset.src!)}&w=${width}`;
+
+         const picture = this.querySelector<HTMLElement>("picture")!;
+         const reference =
+            this.querySelector<HTMLImageElement>("[data-reference]")!;
+         // The WebP view pins the <img> to the width the browser picked,
+         // since swapping the <picture>'s sources would make it pick again.
+         // Until then, leave the <picture> alone: resetting a lazy image that's
+         // off screen would leave it blank.
+         const pictureImg = picture.querySelector("img")!;
+         if (webp || this.pinned) {
+            this.pinned = true;
+            for (const source of picture.querySelectorAll("source")) {
+               source.remove();
+            }
+            pictureImg.removeAttribute("srcset");
+            if (pictureImg.getAttribute("src") !== served.href) {
+               pictureImg.src = served.href;
+            }
+         }
+         if (reference.getAttribute("src") !== original)
+            reference.src = original;
+         reference.classList.toggle("hidden", !this.showOriginal);
+         this.querySelector("[data-label]")!.textContent = this.showOriginal
+            ? `original ${width}w`
+            : "served";
+
+         const side = this.querySelector<HTMLElement>("[data-side]")!;
+         side.classList.toggle("hidden", mode !== "side");
+         side.classList.toggle("grid", mode === "side");
+         this.querySelector<HTMLElement>("[data-flip]")!.classList.toggle(
+            "hidden",
+            mode === "side",
+         );
+         if (mode === "side") {
+            for (const [pane, url] of [
+               ["served", served.href],
+               ["original", original],
+            ] as const) {
+               const img = this.querySelector<HTMLImageElement>(
+                  `[data-pane="${pane}"]`,
+               )!;
+               if (img.getAttribute("src") !== url) img.src = url;
+               img.style.width = `${width / devicePixelRatio}px`;
+            }
+            this.syncScroll();
+         }
+
+         const format = served.searchParams.get("f")?.toUpperCase();
+         const render = ++this.renders;
+         const bytes = await fetch(served).then(
+            (r) => r.blob(),
+            () => undefined,
+         );
+         // A later render (say, the WebP toggle) may have finished first.
+         if (render !== this.renders) return;
+         const frame = this.querySelector("[data-flip]")!;
+         this.querySelector("[data-info]")!.textContent =
+            `${format} ${width}w${bytes ? `, ${kb(bytes.size)}` : ""} at ${devicePixelRatio}× (frame ${Math.round(frame.getBoundingClientRect().width)} CSS px wide)`;
+      }
+
+      synced = false;
+      syncScroll() {
+         if (this.synced) return;
+         this.synced = true;
+         const boxes = [
+            ...this.querySelectorAll<HTMLElement>("[data-side] .overflow-auto"),
+         ];
+         for (const box of boxes) {
+            box.addEventListener("scroll", () => {
+               for (const other of boxes) {
+                  if (other === box) continue;
+                  if (
+                     other.scrollTop !== box.scrollTop ||
+                     other.scrollLeft !== box.scrollLeft
+                  ) {
+                     other.scrollTo(box.scrollLeft, box.scrollTop);
+                  }
+               }
+            });
+         }
+      }
+
+      // The served video has the controls; the original follows it.
+      setUpVideo() {
+         const [served, original] = [
+            ...this.querySelectorAll<HTMLVideoElement>("video"),
+         ] as [HTMLVideoElement, HTMLVideoElement];
+         const info = this.querySelector("[data-info]")!;
+         const noEncode = () => {
+            info.textContent = `No encode yet. Run \`pnpm media ${this.dataset.src!.replace(/^\/|\/[^/]+$/g, "")} --no-upload\` with the original in media/.`;
+         };
+         // The error can fire before this element is upgraded.
+         if (served.error) noEncode();
+         served.addEventListener("error", noEncode);
+         served.addEventListener("play", () => {
+            original.currentTime = served.currentTime;
+            void original.play();
+         });
+         served.addEventListener("pause", () => original.pause());
+         served.addEventListener("seeked", () => {
+            original.currentTime = served.currentTime;
+         });
+         served.addEventListener("ratechange", () => {
+            original.playbackRate = served.playbackRate;
+         });
+         // Correct drift between the two decoders.
+         served.addEventListener("timeupdate", () => {
+            if (Math.abs(original.currentTime - served.currentTime) > 0.1) {
+               original.currentTime = served.currentTime;
+            }
+         });
+         this.querySelector("[data-flip-video]")!.addEventListener(
+            "click",
+            () => this.flip(),
+         );
+         this.render();
+      }
+
+      // In flip mode the two stack in one frame. The original covers the
+      // served video when shown, but lets clicks through to its controls.
+      renderVideo() {
+         const grid = this.querySelector<HTMLElement>("[data-videos]")!;
+         const panes = [
+            ...this.querySelectorAll<HTMLElement>("[data-pane]"),
+         ] as [HTMLElement, HTMLElement];
+         const original = panes[1];
+         const flip = mode === "flip";
+         grid.classList.toggle("sm:grid-cols-2", !flip);
+         for (const pane of panes) pane.style.gridArea = flip ? "1 / 1" : "";
+         original.style.zIndex = "1";
+         original.style.pointerEvents = flip ? "none" : "";
+         original.style.visibility = flip && !this.showOriginal ? "hidden" : "";
+         this.querySelector<HTMLElement>("[data-flip-video]")!.hidden = !flip;
+      }
+   }
+   customElements.define("media-sample", MediaSample);
+
+   for (const button of document.querySelectorAll<HTMLButtonElement>(
+      "[data-mode]",
+   )) {
+      button.addEventListener("click", () => {
+         mode = button.dataset.mode as Mode;
+         for (const other of document.querySelectorAll("[data-mode]")) {
+            other.setAttribute("aria-pressed", String(other === button));
+         }
+         for (const sample of samples()) void sample.render();
+      });
+   }
+   document
+      .querySelector<HTMLButtonElement>("[data-format]")!
+      .addEventListener("click", (e) => {
+         webp = !webp;
+         (e.currentTarget as HTMLElement).setAttribute(
+            "aria-pressed",
+            String(webp),
+         );
+         for (const sample of samples()) void sample.render();
+      });
+   document.addEventListener("keydown", (e) => {
+      if (e.key !== "f" || e.metaKey || e.ctrlKey) return;
+      for (const sample of samples()) sample.flip();
+   });
+</script>

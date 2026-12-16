@@ -10,6 +10,7 @@ import {
    fontProviders,
    sharpImageService,
 } from "astro/config";
+import { devMediaPages } from "./src/dev/integration.ts";
 
 // Unicode range of Fontsource's latin subset, the only one served. The site's
 // text is English; the rest (emoji, arrows) is outside every subset and comes
@@ -51,6 +52,8 @@ export default defineConfig({
    integrations: [
       mdx(),
       sitemap(),
+      // /dev/media, for checking media quality by eye. Only under astro dev.
+      devMediaPages(),
       sentry({
          org: "masonmcelvain",
          project: "masonmcelvain",

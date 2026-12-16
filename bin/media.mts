@@ -20,6 +20,10 @@
  *
  * Nothing is ever deleted from R2: sent emails and older deploys may still
  * point at replaced files.
+ *
+ * A Cloudflare response header rule marks any media path with two or more
+ * dots in it (name.<hash>.ext) as immutable, so keep that naming. The zone's
+ * plan has no regex in rules, so the rule can't check for the hash itself.
  */
 import { execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";

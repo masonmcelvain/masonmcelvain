@@ -1,7 +1,80 @@
+import manifest from "@/data/media.json" with { type: "json" };
+
 const ORIGIN = "https://media.masonmcelvain.com";
 
+/** How the media pipeline (bin/media.mts) made an entry. */
+export type MediaSource = {
+   /** sha256 of the original file in media/. */
+   sha256: string;
+   /** Bumped when the pipeline's encode settings change. */
+   recipe: number;
+};
+
+export type ImageEntry = {
+   kind: "image";
+   /** R2 object key, with a content hash in the file name. */
+   key: string;
+   width: number;
+   height: number;
+   source: MediaSource;
+};
+
+export type VideoVariant = {
+   key: string;
+   /** A `<source type>` value, codecs included. */
+   type: string;
+   crf: number;
+   bytes: number;
+   /** Full-length VMAF: the mean, and the lowest one-second average. */
+   vmaf: { mean: number; worstSecond: number };
+};
+
+export type VideoEntry = {
+   kind: "video";
+   width: number;
+   height: number;
+   duration: number;
+   hasAudio: boolean;
+   source: MediaSource;
+   poster: {
+      key: string;
+      width: number;
+      height: number;
+      /** sha256 of the `<name>.poster.*` override, or "first-frame". */
+      source: string;
+   };
+   /** In the order browsers should try them: AV1 first, then H.264. */
+   variants: VideoVariant[];
+};
+
+export type MediaEntry = ImageEntry | VideoEntry;
+
+/** Keyed by the path under media/, e.g. "blog/fall-26/rafting.mp4". */
+export type MediaManifest = Record<string, MediaEntry>;
+
+const entries = manifest as MediaManifest;
+
+/**
+ * The pipeline's entry for a path as written in MDX
+ * ("/blog/fall-26/rafting.mp4"). Media uploaded before the pipeline has none.
+ */
+export function mediaEntry(src: string): MediaEntry | undefined {
+   return entries[src.replace(/^\//, "")];
+}
+
+export function videoEntry(src: string): VideoEntry | undefined {
+   const entry = mediaEntry(src);
+   return entry?.kind === "video" ? entry : undefined;
+}
+
+/**
+ * The public URL for a media path. Pipeline images resolve to their hashed
+ * object; anything else is used as an R2 key or an absolute URL.
+ */
 export function mediaUrl(src: string) {
-   return src.startsWith("http") ? src : new URL(src, ORIGIN).href;
+   if (src.startsWith("http")) return src;
+   const entry = mediaEntry(src);
+   return new URL(entry?.kind === "image" ? entry.key : src, ORIGIN).href;
 }
 
 /**

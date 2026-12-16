@@ -1,5 +1,5 @@
 ---
-import { videoAnchorId } from "@/lib/media";
+import { videoAnchorId, videoEntry } from "@/lib/media";
 import EmailFigure from "../EmailFigure.astro";
 import { link, postUrl, VIDEO_ASPECT } from "../styles";
 
@@ -7,21 +7,35 @@ import { link, postUrl, VIDEO_ASPECT } from "../styles";
 
 type Props = {
    src: string;
-   poster: string;
+   /** Only for videos from before the media pipeline, which has its own. */
+   poster?: string;
    caption: string;
+   /** Only for videos from before the media pipeline. */
    landscape?: boolean;
 };
 
 const { src, poster, caption, landscape } = Astro.props;
 const videoUrl = `${postUrl(Astro.params.slug)}#${videoAnchorId(src)}`;
+const entry = videoEntry(src);
+const posterSrc = entry?.poster.key ?? poster;
+if (!posterSrc) {
+   throw new Error(
+      `${src} isn't in src/data/media.json. Run \`pnpm media\` on its folder.`,
+   );
+}
+const aspectRatio = entry
+   ? entry.width / entry.height
+   : landscape
+     ? VIDEO_ASPECT.landscape
+     : VIDEO_ASPECT.portrait;
 ---
 
 <EmailFigure
-   src={poster}
+   src={posterSrc}
    caption={caption}
    href={videoUrl}
-   aspectRatio={landscape ? VIDEO_ASPECT.landscape : VIDEO_ASPECT.portrait}
-   capOnMobile={!landscape}
+   aspectRatio={aspectRatio}
+   capOnMobile={aspectRatio < 1}
 >
    <Fragment slot="caption-suffix">
       {" "}

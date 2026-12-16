@@ -1,6 +1,7 @@
 ---
-import { Picture, inferRemoteSize } from "astro:assets";
+import { Picture } from "astro:assets";
 import { mediaUrl, postImageSizes, postImageWidths } from "@/lib/media";
+import { mediaSize } from "@/lib/media-size";
 
 type Props = {
    src: string;
@@ -15,7 +16,7 @@ type Props = {
 const { src, alt, caption, priority = false } = Astro.props;
 const url = mediaUrl(src);
 // The frame needs the shape before the image loads, so read it up front.
-const { width, height } = await inferRemoteSize(url);
+const { width, height } = await mediaSize(src);
 ---
 
 <figure class="my-8">

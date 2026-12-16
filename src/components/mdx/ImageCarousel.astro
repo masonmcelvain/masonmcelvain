@@ -1,6 +1,7 @@
 ---
-import { Picture, inferRemoteSize } from "astro:assets";
+import { Picture } from "astro:assets";
 import { mediaUrl, postImageSizes, postImageWidths } from "@/lib/media";
+import { mediaSize } from "@/lib/media-size";
 
 type Props = {
    images: {
@@ -16,10 +17,10 @@ type Props = {
 const { images, alt, caption, priority = false } = Astro.props;
 // Read each source's size up front to cap its widths at the original.
 const sources = await Promise.all(
-   images.map(async (img) => {
-      const url = mediaUrl(img.src);
-      return { url, ...(await inferRemoteSize(url)) };
-   }),
+   images.map(async (img) => ({
+      url: mediaUrl(img.src),
+      ...(await mediaSize(img.src)),
+   })),
 );
 const hasPerImageCaptions = images.some((img) => img.caption);
 // Reserve room for the longest per-image caption on small screens, so the

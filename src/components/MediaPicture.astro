@@ -1,0 +1,52 @@
+---
+import { type ImageFormat, mediaUrl } from "@/lib/media";
+
+type Props = {
+   /** From a manifest entry, AVIF first. The last format is the fallback. */
+   formats: ImageFormat[];
+   width: number;
+   height: number;
+   sizes: string;
+   alt: string;
+   priority?: boolean;
+   class?: string;
+};
+
+const {
+   formats,
+   width,
+   height,
+   sizes,
+   alt,
+   priority = false,
+   class: className,
+} = Astro.props;
+
+const srcset = (format: ImageFormat) =>
+   format.files
+      .map((file) => `${mediaUrl(file.key)} ${file.width}w`)
+      .join(", ");
+const fallback = formats.at(-1)!;
+// The fallback's src is for browsers that ignore srcset. The widest file at
+// or under 1080 px is plenty for those.
+const fallbackSrc =
+   fallback.files.findLast((file) => file.width <= 1080) ?? fallback.files[0]!;
+---
+
+<picture>
+   {formats.slice(0, -1).map((format) => (
+      <source type={format.type} srcset={srcset(format)} sizes={sizes} />
+   ))}
+   <img
+      src={mediaUrl(fallbackSrc.key)}
+      srcset={srcset(fallback)}
+      sizes={sizes}
+      width={width}
+      height={height}
+      alt={alt}
+      loading={priority ? "eager" : "lazy"}
+      decoding={priority ? "sync" : "async"}
+      fetchpriority={priority ? "high" : undefined}
+      class={className}
+   />
+</picture>

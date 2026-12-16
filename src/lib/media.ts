@@ -10,13 +10,24 @@ export type MediaSource = {
    recipe: number;
 };
 
+/** One format of an image at every width that fits it, for a srcset. */
+export type ImageFormat = {
+   type: "image/avif" | "image/webp";
+   files: { key: string; width: number }[];
+};
+
 export type ImageEntry = {
    kind: "image";
-   /** R2 object key, with a content hash in the file name. */
+   /**
+    * R2 object key of the full-size JPEG or PNG, with a content hash in the
+    * file name. Emails and share images are made from it.
+    */
    key: string;
    width: number;
    height: number;
    source: MediaSource;
+   /** In the order browsers should try them: AVIF, then WebP. */
+   formats: ImageFormat[];
 };
 
 export type VideoVariant = {
@@ -47,6 +58,9 @@ export type VideoEntry = {
       height: number;
       /** sha256 of the `<name>.poster.*` override, or "first-frame". */
       source: string;
+      /** Bumped when the poster's encode settings change. */
+      recipe: number;
+      formats: ImageFormat[];
    };
    /** In the order browsers should try them. For now just one H.264 file. */
    variants: VideoVariant[];
@@ -64,15 +78,28 @@ const entries = manifest as MediaManifest;
 
 /**
  * The pipeline's entry for a path as written in MDX
- * ("/blog/fall-26/rafting.mp4"). Media uploaded before the pipeline has none.
+ * ("/blog/fall-26/rafting.mp4"), or undefined when there's none.
  */
 export function mediaEntry(src: string): MediaEntry | undefined {
    return entries[src.replace(/^\//, "")];
 }
 
-export function videoEntry(src: string): VideoEntry | undefined {
+function missing(src: string): never {
+   throw new Error(
+      `${src} isn't in src/data/media.json. Run \`pnpm media\` on its folder.`,
+   );
+}
+
+/** The pipeline's image entry for a path. Throws when there's none. */
+export function imageEntry(src: string): ImageEntry {
    const entry = mediaEntry(src);
-   return entry?.kind === "video" ? entry : undefined;
+   return entry?.kind === "image" ? entry : missing(src);
+}
+
+/** The pipeline's video entry for a path. Throws when there's none. */
+export function videoEntry(src: string): VideoEntry {
+   const entry = mediaEntry(src);
+   return entry?.kind === "video" ? entry : missing(src);
 }
 
 /**

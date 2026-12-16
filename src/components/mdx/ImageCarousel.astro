@@ -1,7 +1,6 @@
 ---
-import { Picture } from "astro:assets";
-import { mediaUrl, postImageSizes, postImageWidths } from "@/lib/media";
-import { mediaSize } from "@/lib/media-size";
+import MediaPicture from "@/components/MediaPicture.astro";
+import { imageEntry, postImageSizes } from "@/lib/media";
 
 type Props = {
    images: {
@@ -15,13 +14,7 @@ type Props = {
 };
 
 const { images, alt, caption, priority = false } = Astro.props;
-// Read each source's size up front to cap its widths at the original.
-const sources = await Promise.all(
-   images.map(async (img) => ({
-      url: mediaUrl(img.src),
-      ...(await mediaSize(img.src)),
-   })),
-);
+const slides = images.map((img) => ({ ...img, entry: imageEntry(img.src) }));
 const hasPerImageCaptions = images.some((img) => img.caption);
 // Reserve room for the longest per-image caption on small screens, so the
 // layout doesn't jump as slides change.
@@ -46,7 +39,7 @@ const navButtonClass =
       <div class="not-prose relative">
          <div data-viewport class="overflow-hidden">
             <div class="flex touch-pan-y touch-pinch-zoom items-center">
-               {images.map((img, index) => (
+               {slides.map((img, index) => (
                   <div
                      class="min-w-0 flex-[0_0_100%] px-2"
                      data-caption={img.caption ?? ""}
@@ -58,13 +51,10 @@ const navButtonClass =
                               img.orientation === "landscape" ? "4/3" : "3/4",
                         }}
                      >
-                        <Picture
-                           formats={["avif"]}
-                           fallbackFormat="webp"
-                           src={sources[index]!.url}
-                           width={sources[index]!.width}
-                           height={sources[index]!.height}
-                           widths={postImageWidths(sources[index]!.width)}
+                        <MediaPicture
+                           formats={img.entry.formats}
+                           width={img.entry.width}
+                           height={img.entry.height}
                            sizes={postImageSizes(
                               img.orientation === "landscape" ? 4 / 3 : 3 / 4,
                            )}

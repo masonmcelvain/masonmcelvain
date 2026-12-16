@@ -119,8 +119,9 @@ export default defineConfig({
          webp: { quality: 80 },
          avif: { quality: 60, effort: 2 },
       }),
-      // Post images live in R2. Astro downloads and optimizes them at build
-      // time; only this host and the blog prefix are allowed.
+      // Post media comes from the pipeline (bin/media.mts) already encoded.
+      // Astro still downloads one image per post from R2 to make its
+      // 1200×630 share image; only this host and the blog prefix are allowed.
       remotePatterns: [
          {
             protocol: "https",

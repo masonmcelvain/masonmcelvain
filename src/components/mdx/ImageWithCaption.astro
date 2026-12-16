@@ -1,22 +1,18 @@
 ---
-import { Picture } from "astro:assets";
-import { mediaUrl, postImageSizes, postImageWidths } from "@/lib/media";
-import { mediaSize } from "@/lib/media-size";
+import MediaPicture from "@/components/MediaPicture.astro";
+import { imageEntry, postImageSizes } from "@/lib/media";
 
 type Props = {
    src: string;
    alt?: string;
    caption: string;
-   // Kept so existing MDX validates. The aspect ratio now comes from the
-   // image's real dimensions, read at build time.
+   // Sets the email's frame. The site reads the real size from the manifest.
    landscape?: boolean;
    priority?: boolean;
 };
 
 const { src, alt, caption, priority = false } = Astro.props;
-const url = mediaUrl(src);
-// The frame needs the shape before the image loads, so read it up front.
-const { width, height } = await mediaSize(src);
+const { width, height, formats } = imageEntry(src);
 ---
 
 <figure class="my-8">
@@ -24,13 +20,10 @@ const { width, height } = await mediaSize(src);
       class="not-prose relative w-full max-w-full overflow-hidden rounded-lg sm:mx-auto sm:max-h-[85vh] sm:w-auto"
       style={{ aspectRatio: `${width}/${height}` }}
    >
-      <Picture
-         formats={["avif"]}
-         fallbackFormat="webp"
-         src={url}
+      <MediaPicture
+         formats={formats}
          width={width}
          height={height}
-         widths={postImageWidths(width)}
          sizes={postImageSizes(width / height)}
          alt={alt ?? caption}
          priority={priority}

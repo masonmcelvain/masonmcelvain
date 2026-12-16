@@ -1,11 +1,13 @@
 ---
-import { Picture } from "astro:assets";
+import MediaPicture from "@/components/MediaPicture.astro";
 import { getCollection } from "astro:content";
 import { byDateDescending, formatPostDate } from "@/lib/dates";
-import { mediaUrl } from "@/lib/media";
+import { imageEntry } from "@/lib/media";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
-const posts = (await getCollection("posts")).sort(byDateDescending);
+const posts = (await getCollection("posts"))
+   .sort(byDateDescending)
+   .map((post) => ({ ...post, cover: imageEntry(post.data.image) }));
 ---
 
 <BaseLayout title="Mason's blog" description="Posts by Mason McElvain.">
@@ -19,14 +21,12 @@ const posts = (await getCollection("posts")).sort(byDateDescending);
                   class="group border-border hover:border-border-hover flex flex-col rounded-lg border transition-colors duration-300 sm:flex-row sm:items-center"
                >
                   <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-tl-lg rounded-tr-lg sm:w-48 sm:rounded-tr-none sm:rounded-bl-lg">
-                     <Picture
-                        formats={["avif"]}
-                        fallbackFormat="webp"
-                        src={mediaUrl(post.data.image)}
-                        alt={post.data.imageAlt}
-                        inferSize
-                        widths={[384, 640, 828, 1080]}
+                     <MediaPicture
+                        formats={post.cover.formats}
+                        width={post.cover.width}
+                        height={post.cover.height}
                         sizes="(max-width: 640px) 100vw, 192px"
+                        alt={post.data.imageAlt}
                         class="absolute inset-0 h-full w-full object-cover"
                      />
                   </div>

@@ -25,27 +25,29 @@ const toc = headings
    image={{ src: mediaUrl(post.data.image), alt: post.data.imageAlt }}
    publishedDate={post.data.date}
 >
-   <article>
-      <header class="mb-8">
-         <h1>{post.data.title}</h1>
-         {post.data.description && (
-            <p class="text-foreground-subtle mt-2 text-lg">
-               {post.data.description}
-            </p>
-         )}
-         <time class="text-foreground-subtle mt-2 block">
-            {formatPostDate(post.data.date)}
-         </time>
-         <ImageWithCaption
-            src={post.data.image}
-            caption={post.data.imageAlt}
-            landscape
-            priority
-         />
-      </header>
-      <div class="prose prose-lg prose-a:text-blue-600 prose-headings:scroll-mt-6 dark:prose-invert dark:prose-a:text-blue-400 max-w-none">
-         <Content components={mdxComponents} />
-      </div>
-      {toc.length >= 2 && <TableOfContents entries={toc} />}
-   </article>
+   <main>
+      <article>
+         <header class="mb-8">
+            <h1>{post.data.title}</h1>
+            {post.data.description && (
+               <p class="text-foreground-subtle mt-2 text-lg">
+                  {post.data.description}
+               </p>
+            )}
+            <time class="text-foreground-subtle mt-2 block">
+               {formatPostDate(post.data.date)}
+            </time>
+            <ImageWithCaption
+               src={post.data.image}
+               caption={post.data.imageAlt}
+               landscape
+               priority
+            />
+         </header>
+         <div class="prose prose-lg prose-a:text-blue-600 prose-headings:scroll-mt-6 dark:prose-invert dark:prose-a:text-blue-400 max-w-none">
+            <Content components={mdxComponents} />
+         </div>
+         {toc.length >= 2 && <TableOfContents entries={toc} />}
+      </article>
+   </main>
 </BaseLayout>

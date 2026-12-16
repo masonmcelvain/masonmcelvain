@@ -13,6 +13,9 @@
 
 /.tmp/
 
+# Media originals for bin/media.mts
+/media/
+
 # Playwright
 /test-results/
 /playwright-report/

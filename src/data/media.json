@@ -1,0 +1,344 @@
+{
+   "blog/fall-26/dean-problem.mp4": {
+      "kind": "video",
+      "width": 1080,
+      "height": 1920,
+      "duration": 24.98,
+      "hasAudio": true,
+      "source": {
+         "sha256": "c38df92623533f19cf0cb2e1344a24dccf91459a1ffde59b3701e9df56d1c764",
+         "recipe": 1
+      },
+      "poster": {
+         "key": "blog/fall-26/dean-problem.b38eda13.poster.jpeg",
+         "width": 1080,
+         "height": 1920,
+         "source": "5c665ced835fe87396f00efe46dd32bdfffbcf4b3825f7bbcd73523da11eedb0"
+      },
+      "variants": [
+         {
+            "key": "blog/fall-26/dean-problem.ce590f33.h264.mp4",
+            "type": "video/mp4; codecs=\"avc1.640032, mp4a.40.2\"",
+            "crf": 18,
+            "bytes": 30538738,
+            "vmaf": {
+               "mean": 96.03,
+               "ceiling": 97.84,
+               "worstSecondDrop": 2.65
+            }
+         }
+      ]
+   },
+   "blog/fall-26/dj-party.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/dj-party.4895c393.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "0140788a21407b7ec4c6226553ca312a0db5fee9540504d9784022fb830bd426",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/evan-party.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/evan-party.b3d781e8.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "01da419d69de68ca0e60a3cb2bb7545f0f4c283ad8d56e53f065cb8e84998ace",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/family.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/family.9f9d172a.jpeg",
+      "width": 2200,
+      "height": 1650,
+      "source": {
+         "sha256": "37987714b84b01ceee035b57270d04f6d886b6ccb8131b86dfd53e5b449b8d99",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/friends-party.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/friends-party.607337ba.jpeg",
+      "width": 2200,
+      "height": 1650,
+      "source": {
+         "sha256": "555644b7ec5e322e22184284cfdbc8ab782a82e92947f04193ad352c4b248134",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/heisenberg.mp4": {
+      "kind": "video",
+      "width": 1080,
+      "height": 1920,
+      "duration": 3.74,
+      "hasAudio": true,
+      "source": {
+         "sha256": "5288deaa297b9eccc3edd461976a7b844f32f553d762e500c9b4b87c82d164f9",
+         "recipe": 1
+      },
+      "poster": {
+         "key": "blog/fall-26/heisenberg.27833682.poster.jpeg",
+         "width": 1080,
+         "height": 1920,
+         "source": "0ef5158cb12e7c0436eab51ec3d3c37983cf2f458b6b4523a205cd1b9cb0b85c"
+      },
+      "variants": [
+         {
+            "key": "blog/fall-26/heisenberg.53102981.h264.mp4",
+            "type": "video/mp4; codecs=\"avc1.640028, mp4a.40.2\"",
+            "crf": null,
+            "bytes": 1172361,
+            "vmaf": null
+         }
+      ]
+   },
+   "blog/fall-26/hell-cave.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/hell-cave.6175b4d5.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "a863f05e1b2dce0c464a480321c8506587aa996339285bb11e6178537eb8d9ed",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/house-party.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/house-party.9290e0d4.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "e2b2e254d1d447c0fd6701ec640f5af380df25db3fd0dc0164f3739679399077",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/life-by-the-throat.mp4": {
+      "kind": "video",
+      "width": 1080,
+      "height": 1920,
+      "duration": 4.1,
+      "hasAudio": true,
+      "source": {
+         "sha256": "29d4b5d5e08fcf5ebc047baa926ff42f55a0abf2d37b9c9f47c766ea816a5747",
+         "recipe": 1
+      },
+      "poster": {
+         "key": "blog/fall-26/life-by-the-throat.104a89c3.poster.jpeg",
+         "width": 1080,
+         "height": 1920,
+         "source": "bac45bcc50c1109f60892da1c7f62024f894047efd11fa2578ea00f7170583c4"
+      },
+      "variants": [
+         {
+            "key": "blog/fall-26/life-by-the-throat.47eb930b.h264.mp4",
+            "type": "video/mp4; codecs=\"avc1.640032, mp4a.40.2\"",
+            "crf": 18,
+            "bytes": 3437123,
+            "vmaf": {
+               "mean": 96.34,
+               "ceiling": 99.31,
+               "worstSecondDrop": 3.83
+            }
+         }
+      ]
+   },
+   "blog/fall-26/massage-chair.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/massage-chair.a8e18d07.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "d9b7d92608d59f59c62e0702287e3ddb6eab7b5762ed11d2e09e8482269cafeb",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/mom-dad.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/mom-dad.ef7fc8d5.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "2a2cc3a92330046803c495ac2cfb4a223ac24016c664131951979065796ade1e",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/mutants-amok.mp4": {
+      "kind": "video",
+      "width": 1080,
+      "height": 1920,
+      "duration": 29.55,
+      "hasAudio": true,
+      "source": {
+         "sha256": "a598b184b5e17becea32398af8ce8435aff342b8dbb22653e018a948b20783db",
+         "recipe": 1
+      },
+      "poster": {
+         "key": "blog/fall-26/mutants-amok.f1a1c743.poster.jpeg",
+         "width": 1080,
+         "height": 1920,
+         "source": "bd161658f3ba16ee11262322d34fc7108df7e4f857b59ecfb2b042289cc1e540"
+      },
+      "variants": [
+         {
+            "key": "blog/fall-26/mutants-amok.344d26b7.h264.mp4",
+            "type": "video/mp4; codecs=\"avc1.640028, mp4a.40.2\"",
+            "crf": null,
+            "bytes": 4399361,
+            "vmaf": null
+         }
+      ]
+   },
+   "blog/fall-26/nana.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/nana.b6bf9bdb.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "da888a6be1abba49f9e666110c63fda150ac7be9e845c5283ffd862c6bf8beda",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/raft-camp.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/raft-camp.cbbd8da5.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "e53a75d45feba9dd923a3db73966a6766284028ed81bb9e04c107ea0aecf1889",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/raft-p1.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/raft-p1.a1881c18.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "1cbd5bd179b11c878f1c492f5b80bb6a42fcb7393556f4f019a9b7b110230773",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/raft-side.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/raft-side.da5100b2.jpeg",
+      "width": 2160,
+      "height": 3840,
+      "source": {
+         "sha256": "c196245d5a34bca58c6cd4ec0bb0283b125e5449f25eb8a73945667addb194fe",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/raft-smile.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/raft-smile.da17572f.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "051287568233ad251403298ab598aba6a82988fec48d176467d2a2bd8ce2e019",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/raft-tower-close.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/raft-tower-close.2f48d9c3.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "31e689fa06990472483260ae439bed2b2ebe28fe3753f30b376c4c36e955feba",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/raft-tower-far.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/raft-tower-far.49ae5445.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "c45893c628f39ba70571dfabff53adac04c8b9fc4fefb0f4c77abc58753cdda2",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/rafting.mp4": {
+      "kind": "video",
+      "width": 1080,
+      "height": 1920,
+      "duration": 4.9,
+      "hasAudio": true,
+      "source": {
+         "sha256": "7ac8e750e49d47cc528206a4392e8b4ed0b623e2d9ab17054b22442af251d54e",
+         "recipe": 1
+      },
+      "poster": {
+         "key": "blog/fall-26/rafting.d61d1fea.poster.jpeg",
+         "width": 1080,
+         "height": 1920,
+         "source": "0d4375bc39ade6a30a88c7c99547e035e79c2e77540c3e2a5973c6ab6a64ef71"
+      },
+      "variants": [
+         {
+            "key": "blog/fall-26/rafting.0f1975e9.h264.mp4",
+            "type": "video/mp4; codecs=\"avc1.640032, mp4a.40.2\"",
+            "crf": 19.8,
+            "bytes": 9010437,
+            "vmaf": {
+               "mean": 99.74,
+               "ceiling": 99.98,
+               "worstSecondDrop": 1.02
+            }
+         }
+      ]
+   },
+   "blog/fall-26/rrf-fire.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/rrf-fire.4011fa2b.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "d60183e5a00e9a5782f1a7c6b5270c0b2299402c1aad7feb908df592a03de41a",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/rrg-mang-kasey.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/rrg-mang-kasey.a0aeefbe.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "be50ba8878fb8c80a8520601633758f910af8ae23f335eaebba19bb7fa41b5a4",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/snow-dust.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/snow-dust.3d6cf7f1.jpeg",
+      "width": 2200,
+      "height": 1650,
+      "source": {
+         "sha256": "45f3d42cffdb6f3d09391740bf7fba16efa310dc69ada087f088941e764b35b1",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/tapeworm.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/tapeworm.67ce0f20.jpeg",
+      "width": 2200,
+      "height": 2933,
+      "source": {
+         "sha256": "64748d3ea5d6d451aa732fbc326043b4cfd8697b5f794f4b259a4d738a85f795",
+         "recipe": 1
+      }
+   },
+   "blog/fall-26/volleyball.jpeg": {
+      "kind": "image",
+      "key": "blog/fall-26/volleyball.eb20f66c.jpeg",
+      "width": 2200,
+      "height": 1650,
+      "source": {
+         "sha256": "dc53846b4b312767df01ae2739be9a32b97864652917816e5487bc85634e9cfe",
+         "recipe": 1
+      }
+   }
+}

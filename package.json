@@ -20,6 +20,7 @@
       "deploy": "astro build && cf deploy --prebuilt",
       "email:draft": "node --env-file-if-exists=.env.local --import tsx bin/send-post.mts",
       "email:preview": "node --import tsx bin/preview-post.mts",
+      "media": "mise exec -- node --import tsx bin/media.mts",
       "lint": "eslint .",
       "test:e2e": "playwright test",
       "lint:fix": "eslint . --fix",
@@ -68,6 +69,7 @@
       "prettier": "3.10.2",
       "prettier-plugin-astro": "1.1.2",
       "prettier-plugin-tailwindcss": "0.8.1",
+      "sharp": "0.35.6",
       "tailwindcss": "4.3.5",
       "tsx": "4.23.15",
       "typescript": "npm:@typescript/typescript6@6.0.2"

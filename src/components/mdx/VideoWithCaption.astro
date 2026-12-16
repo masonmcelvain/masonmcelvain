@@ -1,31 +1,53 @@
 ---
-import { Picture, inferRemoteSize } from "astro:assets";
+import { Picture } from "astro:assets";
 import {
    mediaUrl,
    postImageSizes,
    postImageWidths,
    videoAnchorId,
+   videoEntry,
 } from "@/lib/media";
+import { mediaSize } from "@/lib/media-size";
 
 type Props = {
    src: string;
-   poster: string;
+   /** Only for videos from before the media pipeline, which has its own. */
+   poster?: string;
    caption: string;
+   /** Only for videos from before the media pipeline. */
    landscape?: boolean;
    muted?: boolean;
 };
 
 const { src, poster, caption, landscape = false, muted = false } = Astro.props;
+const entry = videoEntry(src);
 
-// The frame guesses the video's shape until it loads. Crop the poster to that
-// shape at build time, so no bytes go to parts the frame would cut off.
-const frameRatio = landscape ? 16 / 9 : 9 / 16;
-const posterUrl = mediaUrl(poster);
-const source = await inferRemoteSize(posterUrl);
-const posterWidth = Math.round(
-   Math.min(source.width, source.height * frameRatio),
-);
-const posterHeight = Math.round(posterWidth / frameRatio);
+let frame: { width: number; height: number };
+let posterImage: { url: string; width: number; height: number };
+if (entry) {
+   // The pipeline knows the real size, and the poster is a frame of the video.
+   frame = entry;
+   const { key, width, height } = entry.poster;
+   posterImage = { url: mediaUrl(key), width, height };
+} else {
+   if (!poster) {
+      throw new Error(
+         `${src} isn't in src/data/media.json. Run \`pnpm media\` on its folder.`,
+      );
+   }
+   // Older videos: the frame guesses the shape until the video loads. Crop
+   // the poster to that shape, so no bytes go to parts the frame cuts off.
+   frame = landscape ? { width: 16, height: 9 } : { width: 9, height: 16 };
+   const ratio = frame.width / frame.height;
+   const source = await mediaSize(poster);
+   const width = Math.round(Math.min(source.width, source.height * ratio));
+   posterImage = {
+      url: mediaUrl(poster),
+      width,
+      height: Math.round(width / ratio),
+   };
+}
+const frameRatio = frame.width / frame.height;
 ---
 
 <video-with-caption class="block">
@@ -33,17 +55,17 @@ const posterHeight = Math.round(posterWidth / frameRatio);
       <div
          data-frame
          class="not-prose relative w-full max-w-full overflow-hidden rounded-lg sm:mx-auto sm:max-h-[85vh] sm:w-auto"
-         style={{ aspectRatio: landscape ? "16/9" : "9/16" }}
+         style={{ aspectRatio: `${frame.width}/${frame.height}` }}
       >
          <!-- Poster and play button, removed once the video starts playing. -->
          <div data-overlay>
             <Picture
                formats={["avif"]}
                fallbackFormat="webp"
-               src={posterUrl}
-               width={posterWidth}
-               height={posterHeight}
-               widths={postImageWidths(posterWidth)}
+               src={posterImage.url}
+               width={posterImage.width}
+               height={posterImage.height}
+               widths={postImageWidths(posterImage.width)}
                sizes={postImageSizes(frameRatio)}
                fit="cover"
                alt=""
@@ -90,13 +112,19 @@ const posterHeight = Math.round(posterWidth / frameRatio);
          </div>
          {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- No caption tracks available */}
          <video
-            src={mediaUrl(src)}
+            src={entry ? undefined : mediaUrl(src)}
+            width={entry?.width}
+            height={entry?.height}
             class="h-full w-full object-contain"
             muted={muted}
             controls
             playsinline
             preload="none"
-         ></video>
+         >
+            {entry?.variants.map((variant) => (
+               <source src={mediaUrl(variant.key)} type={variant.type} />
+            ))}
+         </video>
       </div>
       <figcaption class="text-foreground-subtle mt-2 text-center text-sm">
          {caption}
@@ -111,8 +139,9 @@ const posterHeight = Math.round(posterWidth / frameRatio);
          const overlay = this.querySelector<HTMLElement>("[data-overlay]");
          const video = this.querySelector("video")!;
 
-         // Swap the guessed 16:9 or 9:16 frame for the video's real shape.
-         // With preload="none" that happens once the video starts loading.
+         // Older videos: swap the guessed 16:9 or 9:16 frame for the video's
+         // real shape. With preload="none" that happens once it starts loading.
+         // Pipeline videos already have the right shape, so this is a no-op.
          const fitToVideo = () => {
             if (video.videoWidth && video.videoHeight) {
                frame.style.aspectRatio = `${video.videoWidth}/${video.videoHeight}`;
@@ -137,7 +166,12 @@ const posterHeight = Math.round(posterWidth / frameRatio);
             setLoading(true);
             video.play().catch(() => setLoading(false));
          });
+         // With <source> children, a failed load fires "error" on the last
+         // <source> instead of on the video.
          video.addEventListener("error", () => setLoading(false));
+         video
+            .querySelector("source:last-of-type")
+            ?.addEventListener("error", () => setLoading(false));
          // Wait for the first frame: with nothing preloaded, removing the
          // poster on "play" would leave a blank frame while the video loads.
          video.addEventListener("playing", () => overlay?.remove(), {

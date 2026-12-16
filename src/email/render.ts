@@ -41,11 +41,9 @@ export async function renderPostEmail(
    }
 
    const html = page
-      // Scripts Astro and its integrations inject (Vite client, Sentry,
+      // Scripts Astro and its integrations inject (Vite client,
       // prefetch). Email clients strip them anyway.
       .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")
-      // Sentry's tracing meta tags.
-      .replace(/<meta name="sentry-[^"]*"[^>]*>\s*/g, "")
       // Dev-only source annotations.
       .replace(/\sdata-astro-source-(?:file|loc)="[^"]*"/g, "");
    const titleHtml = /<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? "";

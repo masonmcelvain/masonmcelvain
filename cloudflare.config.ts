@@ -7,8 +7,6 @@ export default defineConfig({
    worker: {
       name: "masonmcelvain",
       compatibilityDate: "2026-12-12",
-      // Sentry's Workers SDK relies on Node's AsyncLocalStorage.
-      compatibilityFlags: ["nodejs_compat"],
       assets: {
          // Serve /blog/summer-26 from blog/summer-26.html with no trailing
          // slash, matching the URLs the Next.js site used.
@@ -28,6 +26,9 @@ export default defineConfig({
       },
       observability: {
          enabled: true,
+         // Groups errors from the subscribe action, including handled ones
+         // logged with console.error. Deploying without this turns it off.
+         issues: { enabled: true },
       },
    },
 });

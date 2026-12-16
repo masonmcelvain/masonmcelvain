@@ -123,3 +123,24 @@ test("carousel buttons and dots change the slide, looping at the ends", async ({
    await carousel.getByRole("button", { name: "Previous slide" }).click();
    await expect.poll(selected).toBe(count - 1);
 });
+
+test.describe("without JavaScript", () => {
+   test.use({ javaScriptEnabled: false });
+
+   test("videos show a native player with a poster", async ({ page }) => {
+      await page.goto(POST);
+      const figure = page.locator("video-with-caption").first();
+      await figure.scrollIntoViewIfNeeded();
+
+      await expect(
+         figure.getByRole("button", { name: "Play video" }),
+      ).toBeHidden();
+      const videos = figure.locator("video");
+      await expect(videos).toHaveCount(2);
+      await expect(videos.first()).toBeHidden();
+      const fallback = figure.locator("video[data-noscript]");
+      await expect(fallback).toBeVisible();
+      await expect(fallback).toHaveAttribute("controls");
+      await expect(fallback).toHaveAttribute("poster", /.+/);
+   });
+});

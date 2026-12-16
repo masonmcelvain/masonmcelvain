@@ -1,5 +1,5 @@
 ---
-import { Picture } from "astro:assets";
+import { getImage, Picture } from "astro:assets";
 import {
    mediaUrl,
    postImageSizes,
@@ -48,6 +48,19 @@ if (entry) {
    };
 }
 const frameRatio = frame.width / frame.height;
+
+// Without JS the overlay can't start the video, so a plain player with its
+// own poster stands in. One mid-size image is enough for that.
+const noscriptPoster = await getImage({
+   src: posterImage.url,
+   width: Math.min(posterImage.width, 1080),
+   height: Math.round(
+      (Math.min(posterImage.width, 1080) * posterImage.height) /
+         posterImage.width,
+   ),
+   fit: "cover",
+   format: "webp",
+});
 ---
 
 <video-with-caption class="block">
@@ -125,6 +138,31 @@ const frameRatio = frame.width / frame.height;
                <source src={mediaUrl(variant.key)} type={variant.type} />
             ))}
          </video>
+         <noscript>
+            <style is:inline>
+               video-with-caption [data-overlay],
+               video-with-caption video:not([data-noscript]) {
+                  display: none;
+               }
+            </style>
+            {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- No caption tracks available */}
+            <video
+               data-noscript
+               src={entry ? undefined : mediaUrl(src)}
+               poster={noscriptPoster.src}
+               width={entry?.width}
+               height={entry?.height}
+               class="h-full w-full object-contain"
+               muted={muted}
+               controls
+               playsinline
+               preload="none"
+            >
+               {entry?.variants.map((variant) => (
+                  <source src={mediaUrl(variant.key)} type={variant.type} />
+               ))}
+            </video>
+         </noscript>
       </div>
       <figcaption class="text-foreground-subtle mt-2 text-center text-sm">
          {caption}

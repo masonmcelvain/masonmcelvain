@@ -64,8 +64,6 @@ export function figureWidth(aspectRatio: number) {
 // Resize email images with Cloudflare Image Transformations on the site's
 // zone. width=1200 is 2x the 600px email width. No format=auto: some email
 // clients and image proxies mishandle WebP/AVIF, so keep the source format.
-// Emails sent before the Astro migration point at /_next/image instead; see
-// src/pages/[legacyPrefix]/image.ts.
 export function emailImageUrl(src: string) {
    return `${SITE_ORIGIN}/cdn-cgi/image/width=1200,quality=75,fit=scale-down/${mediaUrl(src)}`;
 }

@@ -96,8 +96,6 @@ export type EncodedVideo = {
    width: number;
    height: number;
    duration: number;
-   /** A frame from the video, for when the post's still is another shape. */
-   poster: string;
    sources: VideoSource[];
 };
 

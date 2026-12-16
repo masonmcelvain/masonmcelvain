@@ -28,18 +28,8 @@ const frameRatio = video
      ? 16 / 9
      : 9 / 16;
 
-// The post's still, unless it's far from the video's shape: cropping a 4:3
-// photo to a 9:16 frame keeps less than half of it. Then a frame from the
-// video itself fits better.
-let posterUrl = mediaUrl(poster);
-let source = await inferRemoteSize(posterUrl);
-if (
-   video &&
-   Math.abs(Math.log(source.width / source.height / frameRatio)) > 0.1
-) {
-   posterUrl = mediaUrl(video.poster);
-   source = await inferRemoteSize(posterUrl);
-}
+const posterUrl = mediaUrl(poster);
+const source = await inferRemoteSize(posterUrl);
 // Crop the poster to the frame's shape at build time, so no bytes go to
 // parts the frame would cut off.
 const posterWidth = Math.round(

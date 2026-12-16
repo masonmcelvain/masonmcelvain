@@ -6,7 +6,6 @@
  *    pnpm media:encode <src>...          just these, e.g. /blog/fall-26/rafting.mp4
  *    pnpm media:encode --force <src>     encode again even if it's there
  *    pnpm media:encode --dry-run <src>   encode and report, but upload nothing
- *    pnpm media:encode --poster-at 2.5   take the poster frame 2.5 s in
  *
  * Each video gets AV1 and H.264 at up to 1080p, plus a 720p H.264 for small
  * phones. Each one uses the highest CRF (the smallest file) that still scores
@@ -104,14 +103,9 @@ async function main() {
       options: {
          force: { type: "boolean", default: false },
          "dry-run": { type: "boolean", default: false },
-         "poster-at": { type: "string", default: "0" },
       },
    });
    const dryRun = values["dry-run"];
-   const posterAt = Number(values["poster-at"]);
-   if (!Number.isFinite(posterAt) || posterAt < 0) {
-      throw new Error(`--poster-at must be a number of seconds`);
-   }
 
    await checkFfmpeg();
    const upload = dryRun ? undefined : r2Uploader();
@@ -136,7 +130,6 @@ async function main() {
       console.log(`\n[${i + 1}/${todo.length}] ${src}`);
       const entry = await encodeVideo(src, {
          muted: videos.get(src)!.muted,
-         posterAt,
          upload,
       });
       if (dryRun) continue;
@@ -151,7 +144,6 @@ async function encodeVideo(
    src: string,
    options: {
       muted: boolean;
-      posterAt: number;
       upload?: (file: string, key: string, type: string) => Promise<void>;
    },
 ): Promise<EncodedVideo> {
@@ -199,17 +191,6 @@ async function encodeVideo(
       });
    }
 
-   const posterFile = path.join(work, "poster.jpg");
-   await extractPoster(source, posterFile, top, options.posterAt);
-   const posterKey = hashedKey(
-      src,
-      "poster",
-      "jpg",
-      await readFile(posterFile),
-   );
-   await options.upload?.(posterFile, posterKey, "image/jpeg");
-   console.log(`  poster: ${options.posterAt} s in`);
-
    const original = (await stat(source)).size;
    const smallest = Math.min(...sources.map((s) => s.bytes));
    console.log(`  original ${mb(original)} → ${mb(smallest)} smallest`);
@@ -218,7 +199,6 @@ async function encodeVideo(
    return {
       ...top,
       duration: round(probe.duration, 3),
-      poster: `/${posterKey}`,
       sources,
    };
 }
@@ -384,28 +364,6 @@ async function muxAudio(
       ...audio,
       "-movflags",
       "+faststart",
-      out,
-   ]);
-}
-
-async function extractPoster(
-   source: string,
-   out: string,
-   size: Size,
-   at: number,
-) {
-   await ffmpeg([
-      "-ss",
-      `${at}`,
-      "-i",
-      source,
-      "-frames:v",
-      "1",
-      "-vf",
-      `scale=${size.width}:${size.height}:flags=lanczos`,
-      // Near-lossless: the site re-encodes it to AVIF and WebP at build time.
-      "-q:v",
-      "2",
       out,
    ]);
 }

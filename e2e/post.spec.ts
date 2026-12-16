@@ -112,7 +112,7 @@ test("carousel buttons and dots change the slide, looping at the ends", async ({
    expect(count).toBeGreaterThan(1);
    const selected = () =>
       dots.evaluateAll((all) =>
-         all.findIndex((dot) => dot.classList.contains("bg-foreground")),
+         all.findIndex((dot) => dot.getAttribute("aria-current") === "true"),
       );
 
    await expect.poll(selected).toBe(0);

@@ -3,6 +3,7 @@
 // header and footer always match. Pages are static now, so the pick happens
 // in the browser. The inline script runs right after the <img> is parsed,
 // before first paint, so there's no flash of a different logo.
+import { SITE_LOGO_SCRIPT } from "@/lib/site-logo";
 ---
 
 <img
@@ -12,12 +13,7 @@
    height="128"
    style="width: 100%; height: auto"
 />
-<script is:inline>
-   (function (img) {
-      window.__siteLogo ??= Math.floor(Math.random() * 21) + 1;
-      img.src = "/images/logos/logo-" + window.__siteLogo + ".webp";
-   })(document.currentScript.previousElementSibling);
-</script>
+<script is:inline set:html={SITE_LOGO_SCRIPT} />
 <noscript>
    <img
       src="/images/logos/logo-1.webp"

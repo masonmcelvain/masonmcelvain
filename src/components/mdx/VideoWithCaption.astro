@@ -139,12 +139,6 @@ const noscriptPoster = await getImage({
             ))}
          </video>
          <noscript>
-            <style is:inline>
-               video-with-caption [data-overlay],
-               video-with-caption video:not([data-noscript]) {
-                  display: none;
-               }
-            </style>
             {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- No caption tracks available */}
             <video
                data-noscript
@@ -169,6 +163,17 @@ const noscriptPoster = await getImage({
       </figcaption>
    </figure>
 </video-with-caption>
+
+<style>
+   /* Without JavaScript, hide the custom player and show the fallback. A
+      media query, since the CSP blocks inline <style> in <noscript>. */
+   @media (scripting: none) {
+      [data-overlay],
+      video:not([data-noscript]) {
+         display: none;
+      }
+   }
+</style>
 
 <script>
    // Start buffering a video once it's within a viewport of the screen, so a

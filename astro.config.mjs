@@ -40,6 +40,28 @@ export default defineConfig({
    trailingSlash: "never",
    build: { format: "file" },
    prefetch: { prefetchAll: true },
+   security: {
+      // Astro adds a CSP <meta> to every page, with hashes for the scripts
+      // and styles it renders. Everything else is served from this origin,
+      // except post videos, which stream from R2.
+      csp: {
+         directives: [
+            "default-src 'self'",
+            "media-src 'self' https://media.masonmcelvain.com",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+         ],
+         styleDirective: {
+            resources: [
+               { resource: "'self'", kind: "element" },
+               // Inline style attributes: aspect ratios, the site logo and
+               // the social icon colors.
+               { resource: "'unsafe-inline'", kind: "attribute" },
+            ],
+         },
+      },
+   },
    adapter: cloudflare({
       // Every page is prerendered, so optimize images with Sharp at build
       // time. Sharp can't run inside Workers, and nothing optimizes images
@@ -48,6 +70,11 @@ export default defineConfig({
    }),
    // Nothing uses sessions; skip provisioning a KV namespace for them.
    session: false,
+   markdown: {
+      // No post has a code block, and Shiki's inline styles would break the
+      // CSP. Use Prism if posts ever need highlighting.
+      syntaxHighlight: false,
+   },
    integrations: [
       mdx(),
       sitemap(),

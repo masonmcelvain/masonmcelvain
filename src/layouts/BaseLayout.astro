@@ -5,6 +5,7 @@ import DefaultShareImage from "@/assets/images/ramen.jpg";
 import KeyboardShortcutsLegend from "@/components/KeyboardShortcutsLegend.astro";
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
+import { SITE_LOGO_SCRIPT_HASH } from "@/lib/site-logo";
 
 type Props = {
    title?: string;
@@ -27,6 +28,11 @@ const {
    publishedDate,
    noindex = false,
 } = Astro.props;
+
+// The header and footer logos run an inline script. Add its hash here, since
+// the CSP <meta> is written before <body> renders. Astro.csp is undefined in
+// dev, where Astro doesn't emit a CSP.
+Astro.csp?.insertScriptHash(SITE_LOGO_SCRIPT_HASH);
 
 // build.format "file" makes prerendered paths end in .html (/blog.html,
 // /index.html). The served URLs don't, so drop it.

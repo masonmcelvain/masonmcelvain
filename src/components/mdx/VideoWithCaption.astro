@@ -133,14 +133,63 @@ const frameRatio = frame.width / frame.height;
 </video-with-caption>
 
 <script>
+   // Start buffering a video once it's within a viewport of the screen, so a
+   // click plays right away. The browser decides how much to buffer.
+   const warmers = new WeakMap<Element, () => void>();
+   const nearViewport = new IntersectionObserver(
+      (entries) => {
+         for (const entry of entries) {
+            if (entry.isIntersecting) warmers.get(entry.target)?.();
+         }
+      },
+      { rootMargin: "100% 0px" },
+   );
+   const saveData =
+      (navigator as Navigator & { connection?: { saveData?: boolean } })
+         .connection?.saveData ?? false;
+
    class VideoWithCaption extends HTMLElement {
+      disconnectedCallback() {
+         nearViewport.unobserve(this);
+         warmers.delete(this);
+      }
+
       connectedCallback() {
          const frame = this.querySelector<HTMLElement>("[data-frame]")!;
          const overlay = this.querySelector<HTMLElement>("[data-overlay]");
          const video = this.querySelector("video")!;
+         const button = overlay?.querySelector("button");
+
+         let warmed = false;
+         const warm = () => {
+            if (warmed) return;
+            warmed = true;
+            nearViewport.unobserve(this);
+            video.preload = "auto";
+            // Changing preload alone doesn't restart a load that preload="none"
+            // stopped, so ask again. Skip it once playback has begun, since
+            // load() would cut it off.
+            if (
+               video.paused &&
+               video.readyState === HTMLMediaElement.HAVE_NOTHING &&
+               video.networkState !== HTMLMediaElement.NETWORK_LOADING
+            ) {
+               video.load();
+            }
+         };
+         // Readers who asked to save data only load what they reach for.
+         if (!saveData) {
+            warmers.set(this, warm);
+            nearViewport.observe(this);
+         }
+         // Fallback for when the observer hasn't fired: a hover, touch or
+         // focus on the play button still buys a head start before the click.
+         // pointerenter fires for touch too, before pointerdown.
+         button?.addEventListener("pointerenter", warm, { once: true });
+         button?.addEventListener("focus", warm, { once: true });
 
          // Older videos: swap the guessed 16:9 or 9:16 frame for the video's
-         // real shape. With preload="none" that happens once it starts loading.
+         // real shape once its metadata loads.
          // Pipeline videos already have the right shape, so this is a no-op.
          const fitToVideo = () => {
             if (video.videoWidth && video.videoHeight) {
@@ -152,8 +201,8 @@ const frameRatio = frame.width / frame.height;
          }
          video.addEventListener("loadedmetadata", fitToVideo);
 
-         // Nothing is preloaded, so show a spinner until the first frame.
-         const button = overlay?.querySelector("button");
+         // The video may not have buffered yet, so show a spinner until the
+         // first frame.
          const setLoading = (loading: boolean) => {
             button?.setAttribute("aria-busy", String(loading));
             button?.setAttribute(

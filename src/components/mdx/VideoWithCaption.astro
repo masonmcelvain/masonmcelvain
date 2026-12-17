@@ -1,86 +1,44 @@
 ---
-import { getImage, Picture } from "astro:assets";
+import MediaPicture from "@/components/MediaPicture.astro";
 import {
    mediaUrl,
    postImageSizes,
-   postImageWidths,
    videoAnchorId,
    videoEntry,
 } from "@/lib/media";
-import { mediaSize } from "@/lib/media-size";
 
 type Props = {
    src: string;
-   /** Only for videos from before the media pipeline, which has its own. */
-   poster?: string;
    caption: string;
-   /** Only for videos from before the media pipeline. */
-   landscape?: boolean;
    muted?: boolean;
 };
 
-const { src, poster, caption, landscape = false, muted = false } = Astro.props;
+const { src, caption, muted = false } = Astro.props;
 const entry = videoEntry(src);
-
-let frame: { width: number; height: number };
-let posterImage: { url: string; width: number; height: number };
-if (entry) {
-   // The pipeline knows the real size, and the poster is a frame of the video.
-   frame = entry;
-   const { key, width, height } = entry.poster;
-   posterImage = { url: mediaUrl(key), width, height };
-} else {
-   if (!poster) {
-      throw new Error(
-         `${src} isn't in src/data/media.json. Run \`pnpm media\` on its folder.`,
-      );
-   }
-   // Older videos: the frame guesses the shape until the video loads. Crop
-   // the poster to that shape, so no bytes go to parts the frame cuts off.
-   frame = landscape ? { width: 16, height: 9 } : { width: 9, height: 16 };
-   const ratio = frame.width / frame.height;
-   const source = await mediaSize(poster);
-   const width = Math.round(Math.min(source.width, source.height * ratio));
-   posterImage = {
-      url: mediaUrl(poster),
-      width,
-      height: Math.round(width / ratio),
-   };
-}
-const frameRatio = frame.width / frame.height;
+const { poster } = entry;
 
 // Without JS the overlay can't start the video, so a plain player with its
 // own poster stands in. One mid-size image is enough for that.
-const noscriptPoster = await getImage({
-   src: posterImage.url,
-   width: Math.min(posterImage.width, 1080),
-   height: Math.round(
-      (Math.min(posterImage.width, 1080) * posterImage.height) /
-         posterImage.width,
-   ),
-   fit: "cover",
-   format: "webp",
-});
+const webp = poster.formats.find((format) => format.type === "image/webp");
+const noscriptPoster = mediaUrl(
+   (webp?.files.findLast((file) => file.width <= 1080) ?? webp?.files[0])
+      ?.key ?? poster.key,
+);
 ---
 
 <video-with-caption class="block">
    <figure id={videoAnchorId(src)} class="my-8 scroll-mt-6">
       <div
-         data-frame
          class="not-prose relative w-full max-w-full overflow-hidden rounded-lg sm:mx-auto sm:max-h-[85vh] sm:w-auto"
-         style={{ aspectRatio: `${frame.width}/${frame.height}` }}
+         style={{ aspectRatio: `${entry.width}/${entry.height}` }}
       >
          <!-- Poster and play button, removed once the video starts playing. -->
          <div data-overlay>
-            <Picture
-               formats={["avif"]}
-               fallbackFormat="webp"
-               src={posterImage.url}
-               width={posterImage.width}
-               height={posterImage.height}
-               widths={postImageWidths(posterImage.width)}
-               sizes={postImageSizes(frameRatio)}
-               fit="cover"
+            <MediaPicture
+               formats={poster.formats}
+               width={poster.width}
+               height={poster.height}
+               sizes={postImageSizes(entry.width / entry.height)}
                alt=""
                class="pointer-events-none absolute inset-0 h-full w-full rounded-lg object-cover"
             />
@@ -125,16 +83,15 @@ const noscriptPoster = await getImage({
          </div>
          {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- No caption tracks available */}
          <video
-            src={entry ? undefined : mediaUrl(src)}
-            width={entry?.width}
-            height={entry?.height}
+            width={entry.width}
+            height={entry.height}
             class="h-full w-full object-contain"
             muted={muted}
             controls
             playsinline
             preload="none"
          >
-            {entry?.variants.map((variant) => (
+            {entry.variants.map((variant) => (
                <source src={mediaUrl(variant.key)} type={variant.type} />
             ))}
          </video>
@@ -148,17 +105,16 @@ const noscriptPoster = await getImage({
             {/* eslint-disable-next-line astro/jsx-a11y/media-has-caption -- No caption tracks available */}
             <video
                data-noscript
-               src={entry ? undefined : mediaUrl(src)}
-               poster={noscriptPoster.src}
-               width={entry?.width}
-               height={entry?.height}
+               poster={noscriptPoster}
+               width={entry.width}
+               height={entry.height}
                class="h-full w-full object-contain"
                muted={muted}
                controls
                playsinline
                preload="none"
             >
-               {entry?.variants.map((variant) => (
+               {entry.variants.map((variant) => (
                   <source src={mediaUrl(variant.key)} type={variant.type} />
                ))}
             </video>
@@ -193,7 +149,6 @@ const noscriptPoster = await getImage({
       }
 
       connectedCallback() {
-         const frame = this.querySelector<HTMLElement>("[data-frame]")!;
          const overlay = this.querySelector<HTMLElement>("[data-overlay]");
          const video = this.querySelector("video")!;
          const button = overlay?.querySelector("button");
@@ -225,19 +180,6 @@ const noscriptPoster = await getImage({
          // pointerenter fires for touch too, before pointerdown.
          button?.addEventListener("pointerenter", warm, { once: true });
          button?.addEventListener("focus", warm, { once: true });
-
-         // Older videos: swap the guessed 16:9 or 9:16 frame for the video's
-         // real shape once its metadata loads.
-         // Pipeline videos already have the right shape, so this is a no-op.
-         const fitToVideo = () => {
-            if (video.videoWidth && video.videoHeight) {
-               frame.style.aspectRatio = `${video.videoWidth}/${video.videoHeight}`;
-            }
-         };
-         if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
-            fitToVideo();
-         }
-         video.addEventListener("loadedmetadata", fitToVideo);
 
          // The video may not have buffered yet, so show a spinner until the
          // first frame.

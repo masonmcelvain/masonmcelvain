@@ -1,37 +1,23 @@
 ---
 import { videoAnchorId, videoEntry } from "@/lib/media";
 import EmailFigure from "../EmailFigure.astro";
-import { link, postUrl, VIDEO_ASPECT } from "../styles";
+import { link, postUrl } from "../styles";
 
 // Email can't play video: show the poster, linked to the video on the post.
 
 type Props = {
    src: string;
-   /** Only for videos from before the media pipeline, which has its own. */
-   poster?: string;
    caption: string;
-   /** Only for videos from before the media pipeline. */
-   landscape?: boolean;
 };
 
-const { src, poster, caption, landscape } = Astro.props;
+const { src, caption } = Astro.props;
 const videoUrl = `${postUrl(Astro.params.slug)}#${videoAnchorId(src)}`;
 const entry = videoEntry(src);
-const posterSrc = entry?.poster.key ?? poster;
-if (!posterSrc) {
-   throw new Error(
-      `${src} isn't in src/data/media.json. Run \`pnpm media\` on its folder.`,
-   );
-}
-const aspectRatio = entry
-   ? entry.width / entry.height
-   : landscape
-     ? VIDEO_ASPECT.landscape
-     : VIDEO_ASPECT.portrait;
+const aspectRatio = entry.width / entry.height;
 ---
 
 <EmailFigure
-   src={posterSrc}
+   src={entry.poster.key}
    caption={caption}
    href={videoUrl}
    aspectRatio={aspectRatio}

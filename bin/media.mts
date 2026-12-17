@@ -9,14 +9,16 @@
  *   pnpm media blog/fall-26 --dry-run   list what would happen
  *   pnpm media blog/fall-26 --no-upload encode into .tmp/media/out to look at
  *
- * Images: auto-rotated, metadata stripped, capped at 2200 px wide. Astro still
- * makes the AVIF/WebP variants at build time.
+ * Images: auto-rotated, metadata stripped, capped at 2200 px wide. That file
+ * feeds emails and share images. The site gets AVIF and WebP at each of
+ * POST_IMAGE_WIDTHS that fits, so the build does no work for post media.
  *
  * Videos: an H.264 MP4, capped at 1440 px on the short edge, with HDR
  * tone-mapped to SDR. It gets the highest CRF (smallest file) that keeps
  * full-length VMAF close to the original's (see vmafTargets). When the
  * original is already web-ready and smaller, its stream is served as is. The
- * poster is the first frame, or <name>.poster.jpeg when that exists.
+ * poster is the first frame, or <name>.poster.jpeg when that exists, and gets
+ * the same AVIF and WebP widths as an image.
  *
  * Nothing is ever deleted from R2: sent emails and older deploys may still
  * point at replaced files.
@@ -31,12 +33,14 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import sharp from "sharp";
-import type {
-   ImageEntry,
-   MediaManifest,
-   VideoEntry,
-   VideoVariant,
+import sharp, { type Sharp } from "sharp";
+import {
+   type ImageEntry,
+   type ImageFormat,
+   type MediaManifest,
+   postImageWidths,
+   type VideoEntry,
+   type VideoVariant,
 } from "@/lib/media";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -47,10 +51,18 @@ const BUCKET = "masonmcelvain-media";
 
 // Bump these when the encode settings below change, so the next run
 // re-encodes everything made with the old settings.
-const IMAGE_RECIPE = 1;
+const IMAGE_RECIPE = 2;
 const VIDEO_RECIPE = 1;
+// Kept apart from VIDEO_RECIPE so a poster change doesn't re-encode videos.
+const POSTER_RECIPE = 1;
 
 const MAX_IMAGE_WIDTH = 2200; // The widest post image variant we serve.
+// AVIF q60 looks about as close to the source as WebP q80 and is 20–35%
+// smaller (#1434). Effort 2 is as small as Sharp's default of 4, and faster.
+const AVIF = { quality: 60, effort: 2 };
+const WEBP = { quality: 80 };
+const UPLOAD_CONCURRENCY = 4;
+const UPLOAD_ATTEMPTS = 3;
 const MAX_SHORT_EDGE = 1440;
 // VMAF targets; see vmafTargets.
 const MIN_VMAF = 96;
@@ -153,17 +165,25 @@ async function processImage(
    const { data, info } = await image.toBuffer({ resolveWithObject: true });
 
    const objectKey = hashedKey(key, data, ext);
+   const variants = await encodeFormats(file, key, info.width);
    const entry: ImageEntry = {
       kind: "image",
       key: objectKey,
       width: info.width,
       height: info.height,
       source: { sha256, recipe: IMAGE_RECIPE },
+      formats: variants.formats,
    };
-   await publish(objectKey, data, IMAGE_TYPES[ext]!, options);
+   await publishAll(
+      [
+         { key: objectKey, data, contentType: IMAGE_TYPES[ext]! },
+         ...variants.files,
+      ],
+      options,
+   );
    if (options.upload) manifest[key] = entry;
    else console.log(JSON.stringify(entry, null, 3));
-   return `${info.width}×${info.height}, ${formatBytes(data.length)}`;
+   return `${info.width}×${info.height}, ${formatBytes(data.length)}, ${variants.summary}`;
 }
 
 type Probe = {
@@ -191,7 +211,13 @@ async function processVideo(
       existing?.kind === "video" &&
       existing.source.sha256 === sha256 &&
       existing.source.recipe === VIDEO_RECIPE;
-   if (sameVideo && existing.poster.source === posterSource) return "unchanged";
+   if (
+      sameVideo &&
+      existing.poster.source === posterSource &&
+      existing.poster.recipe === POSTER_RECIPE
+   ) {
+      return "unchanged";
+   }
    if (options.dryRun) {
       return sameVideo ? "would replace the poster" : "would encode video";
    }
@@ -231,7 +257,18 @@ async function processVideo(
            .toBuffer()
       : await firstFrame(file, vf);
    const posterKey = hashedKey(key, posterData, ".poster.jpeg");
-   await publish(posterKey, posterData, "image/jpeg", options);
+   const posterVariants = await encodeFormats(
+      posterData,
+      key.replace(/\.mp4$/, ".poster.jpeg"),
+      width,
+   );
+   await publishAll(
+      [
+         { key: posterKey, data: posterData, contentType: "image/jpeg" },
+         ...posterVariants.files,
+      ],
+      options,
+   );
 
    const entry: VideoEntry = {
       kind: "video",
@@ -240,7 +277,14 @@ async function processVideo(
       duration: Math.round(probe.duration * 100) / 100,
       hasAudio: probe.hasAudio,
       source: { sha256, recipe: VIDEO_RECIPE },
-      poster: { key: posterKey, width, height, source: posterSource },
+      poster: {
+         key: posterKey,
+         width,
+         height,
+         source: posterSource,
+         recipe: POSTER_RECIPE,
+         formats: posterVariants.formats,
+      },
       variants,
    };
    if (options.upload) manifest[key] = entry;
@@ -252,6 +296,60 @@ async function processVideo(
             `${v.key.split(".").at(-2)} ${formatBytes(v.bytes)} (${Math.round((v.bytes / source) * 100)}%), ${v.vmaf ? `VMAF ${v.vmaf.mean} of ${v.vmaf.ceiling}` : "the original stream"}`,
       )
       .join("; ");
+}
+
+type Upload = { key: string; data: Buffer; contentType: string };
+
+/**
+ * AVIF and WebP at each post width that fits, from the original so nothing
+ * is compressed twice. Keys look like "blog/x/bear.3f9a1c2e.480.avif".
+ */
+async function encodeFormats(
+   input: string | Buffer,
+   key: string,
+   width: number,
+) {
+   const encoders = [
+      {
+         type: "image/avif",
+         ext: "avif",
+         encode: (s: Sharp) => s.avif(AVIF),
+      },
+      {
+         type: "image/webp",
+         ext: "webp",
+         encode: (s: Sharp) => s.webp(WEBP),
+      },
+   ] as const;
+   const files: Upload[] = [];
+   const formats: ImageFormat[] = [];
+   for (const { type, ext, encode } of encoders) {
+      const encoded = await Promise.all(
+         postImageWidths(width).map(async (w) => {
+            const data = await encode(
+               sharp(input).rotate().resize({ width: w }).keepIccProfile(),
+            ).toBuffer();
+            return {
+               key: hashedKey(key, data, `.${w}.${ext}`),
+               width: w,
+               data,
+            };
+         }),
+      );
+      formats.push({
+         type,
+         files: encoded.map(({ key, width }) => ({ key, width })),
+      });
+      files.push(
+         ...encoded.map(({ key, data }) => ({ key, data, contentType: type })),
+      );
+   }
+   const total = files.reduce((sum, file) => sum + file.data.length, 0);
+   return {
+      formats,
+      files,
+      summary: `${files.length} variants, ${formatBytes(total)}`,
+   };
 }
 
 type Encode = { variant: VideoVariant; data: Buffer };
@@ -648,17 +746,40 @@ async function publish(
    await fs.mkdir(path.dirname(tmp), { recursive: true });
    await fs.writeFile(tmp, data);
    console.log(`  uploading ${objectKey} (${formatBytes(data.length)})`);
-   await run(
-      "pnpm",
-      [
-         ...["exec", "cf", "r2", "objects", "put", objectKey],
-         ...["--bucket-name", BUCKET],
-         ...["--file", tmp],
-         ...["--content-type", contentType],
-      ],
-      { cwd: ROOT, maxBuffer: MAX_BUFFER },
-   );
+   // The API sometimes fails a put with an empty response when several run
+   // at once, so try again before giving up.
+   for (let attempt = 1; ; attempt++) {
+      try {
+         await run(
+            "pnpm",
+            [
+               ...["exec", "cf", "r2", "objects", "put", objectKey],
+               ...["--bucket-name", BUCKET],
+               ...["--file", tmp],
+               ...["--content-type", contentType],
+            ],
+            { cwd: ROOT, maxBuffer: MAX_BUFFER },
+         );
+         break;
+      } catch (error) {
+         if (attempt === UPLOAD_ATTEMPTS) throw error;
+         console.warn(`  retrying ${objectKey}`);
+         await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+      }
+   }
    await fs.rm(tmp);
+}
+
+/** Publishes a few files at a time. */
+async function publishAll(uploads: Upload[], options: Options) {
+   const queue = [...uploads];
+   await Promise.all(
+      Array.from({ length: UPLOAD_CONCURRENCY }, async () => {
+         for (let next = queue.shift(); next; next = queue.shift()) {
+            await publish(next.key, next.data, next.contentType, options);
+         }
+      }),
+   );
 }
 
 /** "blog/x/rafting.mov" → "blog/x/rafting.3f9a1c2e.h264.mp4" */

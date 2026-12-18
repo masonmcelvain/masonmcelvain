@@ -15,6 +15,14 @@ type Props = {
 
 const { images, alt, caption, priority = false } = Astro.props;
 const slides = images.map((img) => ({ ...img, entry: imageEntry(img.src) }));
+// On phones, slides of one orientation share the widest one's real shape, so it
+// fills the screen's width and thinner photos get space on either side.
+const mobileRatio = (orientation: string) =>
+   Math.max(
+      ...slides
+         .filter((slide) => slide.orientation === orientation)
+         .map(({ entry }) => entry.width / entry.height),
+   );
 const hasPerImageCaptions = images.some((img) => img.caption);
 // Reserve room for the longest per-image caption on small screens, so the
 // layout doesn't jump as slides change.
@@ -36,18 +44,19 @@ const navButtonClass =
 
 <image-carousel class="block">
    <figure class="my-8">
-      <div class="not-prose relative">
+      <div class="not-prose relative -mx-4 sm:mx-0">
          <div data-viewport class="overflow-hidden">
             <div class="flex touch-pan-y touch-pinch-zoom items-center">
                {slides.map((img, index) => (
                   <div
-                     class="min-w-0 flex-[0_0_100%] px-2"
+                     class="min-w-0 flex-[0_0_100%] sm:px-2"
                      data-caption={img.caption ?? ""}
                   >
                      <div
-                        class="relative mx-auto w-full max-w-full sm:max-h-[85vh] sm:w-auto"
+                        class="relative mx-auto aspect-(--mobile-ratio) w-full max-w-full sm:aspect-(--ratio) sm:max-h-[85vh] sm:w-auto"
                         style={{
-                           aspectRatio:
+                           "--mobile-ratio": mobileRatio(img.orientation),
+                           "--ratio":
                               img.orientation === "landscape" ? "4/3" : "3/4",
                         }}
                      >
@@ -155,8 +164,15 @@ const navButtonClass =
 
 <script>
    import EmblaCarousel from "embla-carousel";
+   import { onNearViewport } from "@/lib/near-viewport";
 
    class ImageCarousel extends HTMLElement {
+      #cancelPreload?: () => void;
+
+      disconnectedCallback() {
+         this.#cancelPreload?.();
+      }
+
       connectedCallback() {
          const viewport = this.querySelector<HTMLElement>("[data-viewport]")!;
          const slides = [
@@ -182,6 +198,29 @@ const navButtonClass =
                caption.textContent = slides[selected]?.dataset.caption ?? "";
             }
          };
+
+         // Lazy loading ignores slides outside the viewport until they're
+         // dragged in, and decoding one mid-swipe drops frames. So load and
+         // decode the slides on either side ahead of time.
+         const preloaded = new Set<HTMLImageElement>();
+         const preloadAround = (reach: number) => {
+            const selected = embla.selectedScrollSnap();
+            for (let offset = -reach; offset <= reach; offset++) {
+               const img = slides
+                  .at((selected + offset) % slides.length)
+                  ?.querySelector("img");
+               if (!img || preloaded.has(img)) continue;
+               preloaded.add(img);
+               img.loading = "eager";
+               img.decode().catch(() => preloaded.delete(img));
+            }
+         };
+         this.#cancelPreload = onNearViewport(this, () => {
+            preloadAround(1);
+            // Once someone is swiping, stay two ahead of them.
+            embla.on("select", () => preloadAround(2));
+         });
+
          embla.on("select", onSelect).on("reInit", onSelect);
          onSelect();
 

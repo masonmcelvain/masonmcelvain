@@ -124,6 +124,71 @@ test("carousel buttons and dots change the slide, looping at the ends", async ({
    await expect.poll(selected).toBe(count - 1);
 });
 
+test.describe("on a phone", () => {
+   test.use({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+   });
+
+   test("media spans the screen without causing sideways scroll", async ({
+      page,
+   }) => {
+      await page.goto(POST);
+      for (const media of [
+         page.locator("header figure > div").first(),
+         page.locator("video-with-caption figure > div").first(),
+         page.locator("image-carousel [data-viewport]").first(),
+      ]) {
+         const box = await media.boundingBox();
+         expect(box?.x).toBe(0);
+         expect(box?.width).toBe(390);
+         await expect(media).toHaveCSS("border-radius", "0px");
+      }
+      expect(
+         await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(390);
+   });
+
+   test("carousels load the slides next to the selected one", async ({
+      page,
+   }) => {
+      await page.goto(POST);
+      // The second carousel has enough slides for some to stay unloaded.
+      const carousel = page.locator("image-carousel").nth(1);
+      const loading = () =>
+         carousel
+            .locator("[data-viewport] img")
+            .evaluateAll((all) =>
+               all.map((img) => (img as HTMLImageElement).loading),
+            );
+      expect(new Set(await loading())).toEqual(new Set(["lazy"]));
+      await carousel.scrollIntoViewIfNeeded();
+      await expect
+         .poll(loading)
+         .toEqual(["eager", "eager", "lazy", "lazy", "lazy", "eager"]);
+   });
+
+   test("videos play without controls until tapped", async ({ page }) => {
+      // Media is off the network, so fake a successful start.
+      await page.addInitScript(() => {
+         HTMLMediaElement.prototype.play = async function () {
+            this.dispatchEvent(new Event("playing"));
+         };
+      });
+      await page.goto(POST);
+      const figure = page.locator("video-with-caption").first();
+      const video = figure.locator("video").first();
+
+      await figure.getByRole("button", { name: "Play video" }).tap();
+      await expect(video).not.toHaveAttribute("controls");
+      const show = figure.getByRole("button", { name: "Show video controls" });
+      await show.tap();
+      await expect(video).toHaveAttribute("controls");
+      await expect(show).toHaveCount(0);
+   });
+});
+
 test.describe("without JavaScript", () => {
    test.use({ javaScriptEnabled: false });
 

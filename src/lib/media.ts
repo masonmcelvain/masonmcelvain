@@ -143,8 +143,8 @@ export function postImageWidths(sourceWidth: number) {
    return [...POST_IMAGE_WIDTHS.filter((w) => w < sourceWidth), sourceWidth];
 }
 
-// The post column's width at each breakpoint, from BaseLayout: px-4 below
-// sm, px-6 up to lg, then a fixed 60rem and 68.75rem.
+// The post column's width at each breakpoint, from BaseLayout: full-bleed
+// below sm, px-6 up to lg, then a fixed 60rem and 68.75rem.
 const REM = 16;
 const XL_CONTENT = 68.75 * REM;
 const LG_CONTENT = 60 * REM;
@@ -178,6 +178,6 @@ export function postImageSizes(aspectRatio: number) {
       `(min-width: 1024px) ${capped}`,
       `(min-width: 640px) and (min-aspect-ratio: ${wideRatio}/1000) ${capped}`,
       "(min-width: 640px) calc(100vw - 3rem)",
-      "calc(100vw - 2rem)",
+      "100vw",
    ].join(", ");
 }

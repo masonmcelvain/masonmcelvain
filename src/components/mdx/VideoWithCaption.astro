@@ -29,7 +29,7 @@ const noscriptPoster = mediaUrl(
 <video-with-caption class="block">
    <figure id={videoAnchorId(src)} class="my-8 scroll-mt-6">
       <div
-         class="not-prose relative w-full max-w-full overflow-hidden rounded-lg sm:mx-auto sm:max-h-[85vh] sm:w-auto"
+         class="not-prose relative -mx-4 overflow-hidden sm:mx-auto sm:max-h-[85vh] sm:max-w-full sm:rounded-lg"
          style={{ aspectRatio: `${entry.width}/${entry.height}` }}
       >
          <!-- Poster and play button, removed once the video starts playing. -->
@@ -40,7 +40,7 @@ const noscriptPoster = mediaUrl(
                height={poster.height}
                sizes={postImageSizes(entry.width / entry.height)}
                alt=""
-               class="pointer-events-none absolute inset-0 h-full w-full rounded-lg object-cover"
+               class="pointer-events-none absolute inset-0 h-full w-full object-cover"
             />
             <button
                type="button"
@@ -95,6 +95,14 @@ const noscriptPoster = mediaUrl(
                <source src={mediaUrl(variant.key)} type={variant.type} />
             ))}
          </video>
+         <!-- Covers a video playing without controls on touch screens. -->
+         <button
+            type="button"
+            data-show-controls
+            hidden
+            class="absolute inset-0 [-webkit-tap-highlight-color:transparent]"
+            aria-label="Show video controls"
+         ></button>
          <noscript>
             <style is:inline>
                video-with-caption [data-overlay],
@@ -127,37 +135,29 @@ const noscriptPoster = mediaUrl(
 </video-with-caption>
 
 <script>
-   // Start buffering a video once it's within a viewport of the screen, so a
-   // click plays right away. The browser decides how much to buffer.
-   const warmers = new WeakMap<Element, () => void>();
-   const nearViewport = new IntersectionObserver(
-      (entries) => {
-         for (const entry of entries) {
-            if (entry.isIntersecting) warmers.get(entry.target)?.();
-         }
-      },
-      { rootMargin: "100% 0px" },
-   );
-   const saveData =
-      (navigator as Navigator & { connection?: { saveData?: boolean } })
-         .connection?.saveData ?? false;
+   import { onNearViewport } from "@/lib/near-viewport";
+   import { isTouch } from "@/lib/touch";
 
    class VideoWithCaption extends HTMLElement {
+      #cancelWarm?: () => void;
+
       disconnectedCallback() {
-         nearViewport.unobserve(this);
-         warmers.delete(this);
+         this.#cancelWarm?.();
       }
 
       connectedCallback() {
          const overlay = this.querySelector<HTMLElement>("[data-overlay]");
          const video = this.querySelector("video")!;
          const button = overlay?.querySelector("button");
+         const controlsButton = this.querySelector<HTMLButtonElement>(
+            "[data-show-controls]",
+         )!;
 
          let warmed = false;
          const warm = () => {
             if (warmed) return;
             warmed = true;
-            nearViewport.unobserve(this);
+            this.#cancelWarm?.();
             video.preload = "auto";
             // Changing preload alone doesn't restart a load that preload="none"
             // stopped, so ask again. Skip it once playback has begun, since
@@ -170,11 +170,9 @@ const noscriptPoster = mediaUrl(
                video.load();
             }
          };
-         // Readers who asked to save data only load what they reach for.
-         if (!saveData) {
-            warmers.set(this, warm);
-            nearViewport.observe(this);
-         }
+         // Start buffering once the video is near the screen, so a click plays
+         // right away. The browser decides how much to buffer.
+         this.#cancelWarm = onNearViewport(this, warm);
          // Fallback for when the observer hasn't fired: a hover, touch or
          // focus on the play button still buys a head start before the click.
          // pointerenter fires for touch too, before pointerdown.
@@ -193,6 +191,9 @@ const noscriptPoster = mediaUrl(
          button?.addEventListener("click", () => {
             if (button.getAttribute("aria-busy") === "true") return;
             setLoading(true);
+            // Phones show the controls when playback starts and leave them
+            // over the video, so hold them back until they're asked for.
+            if (isTouch) video.controls = false;
             video.play().catch(() => setLoading(false));
          });
          // With <source> children, a failed load fires "error" on the last
@@ -203,9 +204,22 @@ const noscriptPoster = mediaUrl(
             ?.addEventListener("error", () => setLoading(false));
          // Wait for the first frame: with nothing preloaded, removing the
          // poster on "play" would leave a blank frame while the video loads.
-         video.addEventListener("playing", () => overlay?.remove(), {
-            once: true,
-         });
+         video.addEventListener(
+            "playing",
+            () => {
+               overlay?.remove();
+               if (video.controls) return;
+               const showControls = () => {
+                  video.controls = true;
+                  controlsButton.remove();
+               };
+               controlsButton.hidden = false;
+               controlsButton.addEventListener("click", showControls);
+               // Also fires when the video ends.
+               video.addEventListener("pause", showControls, { once: true });
+            },
+            { once: true },
+         );
       }
    }
 

@@ -124,6 +124,101 @@ test("carousel buttons and dots change the slide, looping at the ends", async ({
    await expect.poll(selected).toBe(count - 1);
 });
 
+test("carousels load Embla where there's a mouse", async ({ page }) => {
+   const embla = page.waitForRequest(/embla-carousel/);
+   await page.goto(POST);
+   await embla;
+});
+
+test.describe("on a phone", () => {
+   test.use({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+   });
+
+   test("media spans the screen without causing sideways scroll", async ({
+      page,
+   }) => {
+      await page.goto(POST);
+      for (const media of [
+         page.locator("header figure > div").first(),
+         page.locator("video-with-caption figure > div").first(),
+         page.locator("image-carousel [data-viewport]").first(),
+      ]) {
+         const box = await media.boundingBox();
+         expect(box?.x).toBe(0);
+         expect(box?.width).toBe(390);
+         await expect(media).toHaveCSS("border-radius", "0px");
+      }
+      expect(
+         await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(390);
+   });
+
+   test("carousels load the slides next to the selected one", async ({
+      page,
+   }) => {
+      await page.goto(POST);
+      // The second carousel has enough slides for some to stay unloaded.
+      const carousel = page.locator("image-carousel").nth(1);
+      const loading = () =>
+         carousel
+            .locator("[data-viewport] img")
+            .evaluateAll((all) =>
+               all.map((img) => (img as HTMLImageElement).loading),
+            );
+      expect(new Set(await loading())).toEqual(new Set(["lazy"]));
+      await carousel.scrollIntoViewIfNeeded();
+      await expect
+         .poll(loading)
+         .toEqual(["eager", "eager", "lazy", "lazy", "lazy", "lazy"]);
+   });
+
+   test("carousels scroll natively and keep the dots in step", async ({
+      page,
+   }) => {
+      const requests: string[] = [];
+      page.on("request", (request) => requests.push(request.url()));
+      await page.goto(POST);
+      const carousel = page.locator("image-carousel").nth(1);
+      await carousel.scrollIntoViewIfNeeded();
+      const viewport = carousel.locator("[data-viewport]");
+      await expect(viewport).toHaveCSS("scroll-snap-type", "x mandatory");
+      const dots = carousel.getByRole("button", { name: /^Go to slide/ });
+
+      await viewport.evaluate((el) =>
+         el.scrollTo({ left: el.clientWidth, behavior: "instant" }),
+      );
+      await expect(dots.nth(1)).toHaveAttribute("aria-current", "true");
+      await dots.nth(3).tap();
+      await expect(dots.nth(3)).toHaveAttribute("aria-current", "true");
+      await expect
+         .poll(() => viewport.evaluate((el) => el.scrollLeft / el.clientWidth))
+         .toBe(3);
+      expect(requests.filter((url) => url.includes("embla"))).toEqual([]);
+   });
+
+   test("videos play without controls until tapped", async ({ page }) => {
+      // Media is off the network, so fake a successful start.
+      await page.addInitScript(() => {
+         HTMLMediaElement.prototype.play = async function () {
+            this.dispatchEvent(new Event("playing"));
+         };
+      });
+      await page.goto(POST);
+      const figure = page.locator("video-with-caption").first();
+      const video = figure.locator("video").first();
+
+      await figure.getByRole("button", { name: "Play video" }).tap();
+      await expect(video).not.toHaveAttribute("controls");
+      const show = figure.getByRole("button", { name: "Show video controls" });
+      await show.tap();
+      await expect(video).toHaveAttribute("controls");
+      await expect(show).toHaveCount(0);
+   });
+});
+
 test.describe("without JavaScript", () => {
    test.use({ javaScriptEnabled: false });
 

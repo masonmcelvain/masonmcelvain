@@ -136,8 +136,7 @@ const noscriptPoster = mediaUrl(
 
 <script>
    import { onNearViewport } from "@/lib/near-viewport";
-
-   const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)");
+   import { isTouch } from "@/lib/touch";
 
    class VideoWithCaption extends HTMLElement {
       #cancelWarm?: () => void;
@@ -194,7 +193,7 @@ const noscriptPoster = mediaUrl(
             setLoading(true);
             // Phones show the controls when playback starts and leave them
             // over the video, so hold them back until they're asked for.
-            if (isTouch.matches) video.controls = false;
+            if (isTouch) video.controls = false;
             video.play().catch(() => setLoading(false));
          });
          // With <source> children, a failed load fires "error" on the last

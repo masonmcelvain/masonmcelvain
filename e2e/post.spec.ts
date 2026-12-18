@@ -166,7 +166,28 @@ test.describe("on a phone", () => {
       await carousel.scrollIntoViewIfNeeded();
       await expect
          .poll(loading)
-         .toEqual(["eager", "eager", "lazy", "lazy", "lazy", "eager"]);
+         .toEqual(["eager", "eager", "lazy", "lazy", "lazy", "lazy"]);
+   });
+
+   test("carousels scroll natively and keep the dots in step", async ({
+      page,
+   }) => {
+      await page.goto(POST);
+      const carousel = page.locator("image-carousel").nth(1);
+      await carousel.scrollIntoViewIfNeeded();
+      const viewport = carousel.locator("[data-viewport]");
+      await expect(viewport).toHaveCSS("scroll-snap-type", "x mandatory");
+      const dots = carousel.getByRole("button", { name: /^Go to slide/ });
+
+      await viewport.evaluate((el) =>
+         el.scrollTo({ left: el.clientWidth, behavior: "instant" }),
+      );
+      await expect(dots.nth(1)).toHaveAttribute("aria-current", "true");
+      await dots.nth(3).tap();
+      await expect(dots.nth(3)).toHaveAttribute("aria-current", "true");
+      await expect
+         .poll(() => viewport.evaluate((el) => el.scrollLeft / el.clientWidth))
+         .toBe(3);
    });
 
    test("videos play without controls until tapped", async ({ page }) => {

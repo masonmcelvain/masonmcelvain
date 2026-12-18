@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* Phones and tablets. Keep in step with src/lib/touch.ts. */
+@custom-variant touch (@media (hover: none) and (pointer: coarse));
+
 @theme {
    --animate-shoot: shoot 1s ease-out forwards;
 

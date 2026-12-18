@@ -45,11 +45,16 @@ const navButtonClass =
 <image-carousel class="block">
    <figure class="my-8">
       <div class="not-prose relative -mx-4 sm:mx-0">
-         <div data-viewport class="overflow-hidden">
-            <div class="flex touch-pan-y touch-pinch-zoom items-center">
+         <!-- Touch screens swipe with native scroll snapping, others with
+            Embla. -->
+         <div
+            data-viewport
+            class="touch:snap-x touch:snap-mandatory touch:overflow-x-auto touch:overscroll-x-contain touch:[scrollbar-width:none] touch:[&::-webkit-scrollbar]:hidden overflow-hidden"
+         >
+            <div class="touch:touch-auto flex touch-pan-y touch-pinch-zoom items-center">
                {slides.map((img, index) => (
                   <div
-                     class="min-w-0 flex-[0_0_100%] sm:px-2"
+                     class="touch:snap-center touch:snap-always min-w-0 flex-[0_0_100%] sm:px-2"
                      data-caption={img.caption ?? ""}
                   >
                      <div
@@ -165,6 +170,67 @@ const navButtonClass =
 <script>
    import EmblaCarousel from "embla-carousel";
    import { onNearViewport } from "@/lib/near-viewport";
+   import { isTouch } from "@/lib/touch";
+
+   type Slider = {
+      /** Whether swiping past the last slide leads to the first. */
+      loops: boolean;
+      selected: () => number;
+      scrollTo: (index: number) => void;
+      /** Goes to the next or previous slide, wrapping at the ends. */
+      step: (by: 1 | -1) => void;
+      onSelect: (callback: () => void) => void;
+   };
+
+   function emblaSlider(viewport: HTMLElement): Slider {
+      const embla = EmblaCarousel(viewport, { loop: true });
+      return {
+         loops: true,
+         selected: () => embla.selectedScrollSnap(),
+         scrollTo: (index) => embla.scrollTo(index),
+         step: (by) => (by === 1 ? embla.scrollNext() : embla.scrollPrev()),
+         onSelect: (callback) => {
+            embla.on("select", callback).on("reInit", callback);
+         },
+      };
+   }
+
+   // Embla moves slides from JavaScript, which felt choppy on phones. Native
+   // scrolling runs off the main thread, but it can't loop.
+   function nativeSlider(viewport: HTMLElement, slides: HTMLElement[]): Slider {
+      let selected = 0;
+      const callbacks: (() => void)[] = [];
+      const observer = new IntersectionObserver(
+         (entries) => {
+            const entry = entries.findLast((e) => e.intersectionRatio >= 0.5);
+            if (!entry) return;
+            const index = slides.indexOf(entry.target as HTMLElement);
+            if (index === selected) return;
+            selected = index;
+            callbacks.forEach((callback) => callback());
+         },
+         { root: viewport, threshold: 0.5 },
+      );
+      slides.forEach((slide) => observer.observe(slide));
+      const reduceMotion = window.matchMedia(
+         "(prefers-reduced-motion: reduce)",
+      );
+      const scrollTo = (index: number) =>
+         viewport.scrollTo({
+            left: index * viewport.clientWidth,
+            behavior: reduceMotion.matches ? "instant" : "smooth",
+         });
+      return {
+         loops: false,
+         selected: () => selected,
+         scrollTo,
+         step: (by) =>
+            scrollTo((selected + by + slides.length) % slides.length),
+         onSelect: (callback) => {
+            callbacks.push(callback);
+         },
+      };
+   }
 
    class ImageCarousel extends HTMLElement {
       #cancelPreload?: () => void;
@@ -183,10 +249,12 @@ const navButtonClass =
          ];
          const caption = this.querySelector("[data-slide-caption]");
 
-         const embla = EmblaCarousel(viewport, { loop: true });
+         const slider = isTouch
+            ? nativeSlider(viewport, slides)
+            : emblaSlider(viewport);
 
          const onSelect = () => {
-            const selected = embla.selectedScrollSnap();
+            const selected = slider.selected();
             dots.forEach((dot, index) => {
                if (index === selected) dot.setAttribute("aria-current", "true");
                else dot.removeAttribute("aria-current");
@@ -204,11 +272,12 @@ const navButtonClass =
          // decode the slides on either side ahead of time.
          const preloaded = new Set<HTMLImageElement>();
          const preloadAround = (reach: number) => {
-            const selected = embla.selectedScrollSnap();
-            for (let offset = -reach; offset <= reach; offset++) {
-               const img = slides
-                  .at((selected + offset) % slides.length)
-                  ?.querySelector("img");
+            const selected = slider.selected();
+            for (let i = selected - reach; i <= selected + reach; i++) {
+               const slide = slider.loops
+                  ? slides.at(i % slides.length)
+                  : slides[i];
+               const img = slide?.querySelector("img");
                if (!img || preloaded.has(img)) continue;
                preloaded.add(img);
                img.loading = "eager";
@@ -218,20 +287,20 @@ const navButtonClass =
          this.#cancelPreload = onNearViewport(this, () => {
             preloadAround(1);
             // Once someone is swiping, stay two ahead of them.
-            embla.on("select", () => preloadAround(2));
+            slider.onSelect(() => preloadAround(2));
          });
 
-         embla.on("select", onSelect).on("reInit", onSelect);
+         slider.onSelect(onSelect);
          onSelect();
 
          this.querySelector("[data-prev]")!.addEventListener("click", () =>
-            embla.scrollPrev(),
+            slider.step(-1),
          );
          this.querySelector("[data-next]")!.addEventListener("click", () =>
-            embla.scrollNext(),
+            slider.step(1),
          );
          dots.forEach((dot, index) =>
-            dot.addEventListener("click", () => embla.scrollTo(index)),
+            dot.addEventListener("click", () => slider.scrollTo(index)),
          );
       }
    }

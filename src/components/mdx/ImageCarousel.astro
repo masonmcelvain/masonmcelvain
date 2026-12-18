@@ -168,7 +168,6 @@ const navButtonClass =
 </image-carousel>
 
 <script>
-   import EmblaCarousel from "embla-carousel";
    import { onNearViewport } from "@/lib/near-viewport";
    import { isTouch } from "@/lib/touch";
 
@@ -182,7 +181,9 @@ const navButtonClass =
       onSelect: (callback: () => void) => void;
    };
 
-   function emblaSlider(viewport: HTMLElement): Slider {
+   // Imported on demand, so phones don't download it.
+   async function emblaSlider(viewport: HTMLElement): Promise<Slider> {
+      const { default: EmblaCarousel } = await import("embla-carousel");
       const embla = EmblaCarousel(viewport, { loop: true });
       return {
          loops: true,
@@ -247,11 +248,34 @@ const navButtonClass =
          const dots = [
             ...this.querySelectorAll<HTMLButtonElement>("[data-dot]"),
          ];
-         const caption = this.querySelector("[data-slide-caption]");
 
-         const slider = isTouch
-            ? nativeSlider(viewport, slides)
+         // A click before the slider has loaded waits for it.
+         const ready = isTouch
+            ? Promise.resolve(nativeSlider(viewport, slides))
             : emblaSlider(viewport);
+         this.querySelector("[data-prev]")!.addEventListener("click", () =>
+            ready.then((slider) => slider.step(-1)),
+         );
+         this.querySelector("[data-next]")!.addEventListener("click", () =>
+            ready.then((slider) => slider.step(1)),
+         );
+         dots.forEach((dot, index) =>
+            dot.addEventListener("click", () =>
+               ready.then((slider) => slider.scrollTo(index)),
+            ),
+         );
+         ready.then((slider) => {
+            if (this.isConnected) this.#follow(slider, slides, dots);
+         });
+      }
+
+      /** Keeps the dots, caption and preloading in step with the slider. */
+      #follow(
+         slider: Slider,
+         slides: HTMLElement[],
+         dots: HTMLButtonElement[],
+      ) {
+         const caption = this.querySelector("[data-slide-caption]");
 
          const onSelect = () => {
             const selected = slider.selected();
@@ -267,9 +291,8 @@ const navButtonClass =
             }
          };
 
-         // Lazy loading ignores slides outside the viewport until they're
-         // dragged in, and decoding one mid-swipe drops frames. So load and
-         // decode the slides on either side ahead of time.
+         // Lazy loading can leave a slide blank until it's swiped into view, so
+         // load and decode the slides on either side ahead of time.
          const preloaded = new Set<HTMLImageElement>();
          const preloadAround = (reach: number) => {
             const selected = slider.selected();
@@ -292,16 +315,6 @@ const navButtonClass =
 
          slider.onSelect(onSelect);
          onSelect();
-
-         this.querySelector("[data-prev]")!.addEventListener("click", () =>
-            slider.step(-1),
-         );
-         this.querySelector("[data-next]")!.addEventListener("click", () =>
-            slider.step(1),
-         );
-         dots.forEach((dot, index) =>
-            dot.addEventListener("click", () => slider.scrollTo(index)),
-         );
       }
    }
 

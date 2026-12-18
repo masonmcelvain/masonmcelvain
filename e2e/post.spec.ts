@@ -124,6 +124,12 @@ test("carousel buttons and dots change the slide, looping at the ends", async ({
    await expect.poll(selected).toBe(count - 1);
 });
 
+test("carousels load Embla where there's a mouse", async ({ page }) => {
+   const embla = page.waitForRequest(/embla-carousel/);
+   await page.goto(POST);
+   await embla;
+});
+
 test.describe("on a phone", () => {
    test.use({
       viewport: { width: 390, height: 844 },
@@ -172,6 +178,8 @@ test.describe("on a phone", () => {
    test("carousels scroll natively and keep the dots in step", async ({
       page,
    }) => {
+      const requests: string[] = [];
+      page.on("request", (request) => requests.push(request.url()));
       await page.goto(POST);
       const carousel = page.locator("image-carousel").nth(1);
       await carousel.scrollIntoViewIfNeeded();
@@ -188,6 +196,7 @@ test.describe("on a phone", () => {
       await expect
          .poll(() => viewport.evaluate((el) => el.scrollLeft / el.clientWidth))
          .toBe(3);
+      expect(requests.filter((url) => url.includes("embla"))).toEqual([]);
    });
 
    test("videos play without controls until tapped", async ({ page }) => {

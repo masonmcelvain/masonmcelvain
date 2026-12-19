@@ -31,6 +31,24 @@ const UNHASHED_CHUNKS = new Set([
    "virtual_astro_middleware.mjs:",
 ]);
 
+// The only variables the build gets. Astro inlines any variable whose name
+// appears in a module's source wherever it can't replace import.meta.env
+// statically (Astro's actions runtime reads `import.meta.env?.PROD`). With the
+// full environment, `_` and CI's `CI` end up in the Worker, and the stats
+// differ from machine to machine.
+const BUILD_ENV_KEYS = [
+   "PATH",
+   "HOME",
+   "TMPDIR",
+   "HTTP_PROXY",
+   "HTTPS_PROXY",
+   "NO_PROXY",
+   "http_proxy",
+   "https_proxy",
+   "no_proxy",
+   "NODE_EXTRA_CA_CERTS",
+];
+
 class StatsError extends Error {}
 
 function normalize(report: string, file: string): string {
@@ -83,10 +101,11 @@ function normalize(report: string, file: string): string {
 async function main() {
    // A failed report must not leave an old one behind to be read.
    await rm(RAW_DIR, { recursive: true, force: true });
-   execFileSync("pnpm", ["exec", "astro", "build"], {
-      stdio: "inherit",
-      env: { ...process.env, ANALYZE: "1" },
-   });
+   const env: NodeJS.ProcessEnv = { ANALYZE: "1" };
+   for (const key of BUILD_ENV_KEYS) {
+      if (process.env[key] !== undefined) env[key] = process.env[key];
+   }
+   execFileSync("pnpm", ["exec", "astro", "build"], { stdio: "inherit", env });
 
    await mkdir(OUT_DIR, { recursive: true });
    for (const [environment, file] of Object.entries(REPORTS)) {

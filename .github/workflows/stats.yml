@@ -1,0 +1,68 @@
+name: Bundle Stats
+
+# Regenerates stats/ (pnpm stats) and commits any change to the branch, so
+# each PR's diff shows how bundle sizes moved.
+#
+# Pushes use a GitHub App's token, not GITHUB_TOKEN: GitHub doesn't run
+# workflows for commits pushed with GITHUB_TOKEN, so the other checks would
+# never run on the stats commit and Renovate would never see it pass.
+# renovate.json lists the app's commit email in gitIgnoredAuthors, so Renovate
+# still automerges and rebases branches that carry a stats commit.
+
+on:
+   push:
+      # main gets its stats from the branches merged into it.
+      branches-ignore: [main]
+
+# A newer push replaces this run, so stats for an older commit never land on
+# top of a newer one.
+concurrency:
+   group: stats-${{ github.ref }}
+   cancel-in-progress: true
+
+jobs:
+   stats:
+      runs-on: ubuntu-latest
+      steps:
+         - name: Create app token
+           id: app-token
+           uses: actions/create-github-app-token@v3.5.0
+           with:
+              client-id: ${{ vars.STATS_APP_CLIENT_ID }}
+              private-key: ${{ secrets.STATS_APP_PRIVATE_KEY }}
+         - name: Checkout
+           uses: actions/checkout@v7.0.1
+           with:
+              token: ${{ steps.app-token.outputs.token }}
+         - name: Setup Node
+           uses: actions/setup-node@v7.2.0
+           with:
+              node-version-file: ".nvmrc"
+         - name: Install PNPM
+           run: corepack enable && corepack prepare pnpm@11.1.2 --activate
+         - name: Install workspaces
+           run: pnpm install
+         # Same cache as e2e.yml; see the comment there.
+         - name: Cache optimized images
+           uses: actions/cache@v6.1.0
+           with:
+              path: node_modules/.astro
+              key: astro-${{ hashFiles('astro.config.mjs', 'pnpm-lock.yaml') }}-${{ hashFiles('src/content/**', 'src/assets/**', 'src/components/**', 'src/pages/**') }}
+              restore-keys: astro-${{ hashFiles('astro.config.mjs', 'pnpm-lock.yaml') }}-
+         - name: Generate stats
+           run: pnpm stats
+         - name: Commit changes
+           env:
+              GH_TOKEN: ${{ steps.app-token.outputs.token }}
+              APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+           run: |
+              git add stats/
+              if git diff --cached --quiet; then
+                 echo "stats/ is up to date"
+                 exit 0
+              fi
+              user_id=$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)
+              git config user.name "${APP_SLUG}[bot]"
+              git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+              git commit -m "chore: update bundle stats"
+              git push origin "HEAD:${GITHUB_REF_NAME}"

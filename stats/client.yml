@@ -1,0 +1,75 @@
+_astro/client.js:
+  \0virtual:astro:adapter-config/client:
+    rendered: 72
+    brotli: 64
+_astro/EmailSubscription.astro_astro_type_script_index_0_lang.js:
+  /node_modules/@astrojs/internal-helpers/dist/path.js:
+    rendered: 193
+    brotli: 124
+  /node_modules/astro/dist/actions/consts.js:
+    rendered: 270
+    brotli: 199
+  /node_modules/astro/dist/actions/runtime/client.js:
+    rendered: 5045
+    brotli: 1749
+  /node_modules/astro/dist/actions/runtime/entrypoints/client.js:
+    rendered: 1521
+    brotli: 644
+  /node_modules/devalue/src/base64.js:
+    rendered: 703
+    brotli: 289
+  /node_modules/devalue/src/constants.js:
+    rendered: 148
+    brotli: 99
+  /node_modules/devalue/src/operations.js:
+    rendered: 2010
+    brotli: 715
+  /node_modules/devalue/src/parse.js:
+    rendered: 5741
+    brotli: 1444
+  /node_modules/devalue/src/utils.js:
+    rendered: 553
+    brotli: 231
+  /src/components/EmailSubscription.astro?astro&type=script&index=0&lang.ts:
+    rendered: 2536
+    brotli: 892
+  \0astro:actions:
+    rendered: 0
+    brotli: 0
+_astro/embla-carousel.esm.js:
+  /node_modules/embla-carousel/esm/embla-carousel.esm.js:
+    rendered: 43132
+    brotli: 9552
+_astro/ImageCarousel.astro_astro_type_script_index_0_lang.js:
+  /src/components/mdx/ImageCarousel.astro?astro&type=script&index=0&lang.ts:
+    rendered: 3705
+    brotli: 1254
+  \0vite/preload-helper.js:
+    rendered: 3755
+    brotli: 1227
+_astro/KeyboardShortcutsLegend.astro_astro_type_script_index_0_lang.js:
+  /src/components/KeyboardShortcutsLegend.astro?astro&type=script&index=0&lang.ts:
+    rendered: 2240
+    brotli: 719
+_astro/page.js:
+  /node_modules/astro/dist/prefetch/index.js:
+    rendered: 5055
+    brotli: 1412
+  astro:scripts/page.js:
+    rendered: 33
+    brotli: 36
+_astro/TableOfContents.astro_astro_type_script_index_0_lang.js:
+  /src/components/TableOfContents.astro?astro&type=script&index=0&lang.ts:
+    rendered: 1568
+    brotli: 619
+_astro/touch.js:
+  /src/lib/near-viewport.ts:
+    rendered: 632
+    brotli: 291
+  /src/lib/touch.ts:
+    rendered: 100
+    brotli: 87
+_astro/VideoWithCaption.astro_astro_type_script_index_0_lang.js:
+  /src/components/mdx/VideoWithCaption.astro?astro&type=script&index=0&lang.ts:
+    rendered: 1901
+    brotli: 581

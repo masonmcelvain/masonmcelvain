@@ -14,12 +14,17 @@ export const colors = {
    border: "#e5e7eb",
 };
 
+// Space beside text. Media runs to the screen edges on phones, so the page
+// wrapper can't have side padding, and Gmail drops the negative margins that
+// would cancel it. Each text element carries this margin instead.
+export const GUTTER = 16;
+
 export const text = {
    fontFamily: FONT_STACK,
    fontSize: "16px",
    lineHeight: "1.6",
    color: colors.text,
-   margin: "16px 0",
+   margin: `16px ${GUTTER}px`,
 };
 
 export const heading = {
@@ -38,13 +43,13 @@ export const caption = {
    fontSize: "14px",
    color: colors.subtle,
    textAlign: "center",
-   margin: "8px 0 0",
+   margin: `8px ${GUTTER}px 0`,
 };
 
 export const hr = {
    border: "none",
    borderTop: `1px solid ${colors.border}`,
-   margin: "32px 0",
+   margin: `32px ${GUTTER}px`,
 };
 
 export const BODY_WIDTH = 600;

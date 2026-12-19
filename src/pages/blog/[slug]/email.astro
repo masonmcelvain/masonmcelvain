@@ -4,8 +4,10 @@ import { emailComponents } from "@/email/mdx";
 import EmailFigure from "@/email/EmailFigure.astro";
 import { SITE_ORIGIN } from "@/email/constants";
 import {
+   BODY_WIDTH,
    caption,
    colors,
+   GUTTER,
    heading,
    link,
    MOBILE_VIDEO_WIDTH,
@@ -32,13 +34,22 @@ const { Content } = await render(post);
 const url = postUrl(post.id);
 const { title, description, date, image, imageAlt } = post.data;
 
-const mediaQueries = `
+// Text inside a list or quote already sits inside that element's gutter.
+const nestedText = ["li", "blockquote"]
+   .flatMap((parent) =>
+      ["p", "ul", "ol", "blockquote"].map((child) => `${parent} ${child}`),
+   )
+   .join(", ");
+
+const styles = `
+   ${nestedText} { margin-left: 0 !important; margin-right: 0 !important; }
    @media (min-width: 600px) {
       .carousel-hint-desktop { display: block !important; }
    }
    @media (max-width: 599px) {
-      .fit-viewport { max-width: 100% !important; }
-      .fit-viewport-mobile { max-width: ${MOBILE_VIDEO_WIDTH}px !important; }
+      .full-bleed { max-width: 100% !important; }
+      .full-bleed, .carousel-photo { border-radius: 0 !important; }
+      .full-bleed-capped { max-width: ${MOBILE_VIDEO_WIDTH}px !important; }
    }
 `;
 ---
@@ -49,7 +60,7 @@ const mediaQueries = `
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width" />
       <title>{title}</title>
-      <style is:inline set:html={mediaQueries}></style>
+      <style is:inline set:html={styles}></style>
    </head>
    <body style={{ margin: "0", padding: "0", backgroundColor: "#ffffff" }}>
       {description && (
@@ -68,19 +79,35 @@ const mediaQueries = `
          </div>
       )}
       <div
-         style={{ maxWidth: "600px", margin: "0 auto", padding: "32px 16px" }}
+         style={{
+            maxWidth: `${BODY_WIDTH + 2 * GUTTER}px`,
+            margin: "0 auto",
+            padding: "32px 0",
+         }}
       >
-         <h1 style={{ ...heading, fontSize: "28px", margin: "0 0 8px" }}>
+         <h1
+            style={{
+               ...heading,
+               fontSize: "28px",
+               margin: `0 ${GUTTER}px 8px`,
+            }}
+         >
             {title}
          </h1>
-         <p style={{ ...caption, textAlign: "left", margin: "0" }}>
+         <p style={{ ...caption, textAlign: "left", margin: `0 ${GUTTER}px` }}>
             {formatPostDate(date)} ·{" "}
             <a href={url} style={link}>
                Read on my website
             </a>
          </p>
          {description && (
-            <p style={{ ...text, color: colors.subtle, margin: "12px 0 0" }}>
+            <p
+               style={{
+                  ...text,
+                  color: colors.subtle,
+                  margin: `12px ${GUTTER}px 0`,
+               }}
+            >
                {description}
             </p>
          )}
@@ -94,7 +121,7 @@ const mediaQueries = `
             style={{
                border: "none",
                borderTop: `1px solid ${colors.border}`,
-               margin: "40px 0 16px",
+               margin: `40px ${GUTTER}px 16px`,
             }}
          />
          <p style={{ ...caption, textAlign: "left" }}>

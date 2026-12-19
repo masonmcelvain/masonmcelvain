@@ -1,6 +1,7 @@
 ---
 import EmailFigure from "../EmailFigure.astro";
 import {
+   BODY_WIDTH,
    CAROUSEL_HEIGHT,
    caption as captionStyle,
    emailImageUrl,
@@ -39,12 +40,15 @@ const captionText = caption ?? first?.caption;
 )}
 {first && count > 1 && (
    <figure style={{ margin: "32px 0" }}>
-      <div style="overflow-x: auto; white-space: nowrap; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch">
+      <div
+         style={`max-width: ${BODY_WIDTH}px; margin: 0 auto; overflow-x: auto; white-space: nowrap; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch`}
+      >
          {images.map((image, i) => (
             <img
                src={emailImageUrl(image.src)}
                alt={image.caption ?? alt ?? `Photo ${i + 1} of ${count}`}
                height={CAROUSEL_HEIGHT}
+               class="carousel-photo"
                style={{
                   height: `${CAROUSEL_HEIGHT}px`,
                   width: "auto",

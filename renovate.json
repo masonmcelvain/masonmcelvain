@@ -8,6 +8,9 @@
       }
    ],
    "rangeStrategy": "pin",
+   "gitIgnoredAuthors": [
+      "/^\\d+\\+masonmcelvain-bundle-stats\\[bot\\]@users\\.noreply\\.github\\.com$/"
+   ],
    "schedule": ["every weekend"],
    "timezone": "America/Los_Angeles",
    "minimumReleaseAge": "7 days"

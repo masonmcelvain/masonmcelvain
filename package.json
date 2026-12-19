@@ -60,7 +60,7 @@
       "@typescript/native": "npm:typescript@7.0.2",
       "cf": "1.1.0",
       "eslint": "10.17.0",
-      "eslint-config-prettier": "10.1.9",
+      "eslint-config-prettier": "10.2.0",
       "eslint-plugin-astro": "3.2.3",
       "eslint-plugin-jsx-a11y": "6.10.2",
       "globals": "17.15.0",

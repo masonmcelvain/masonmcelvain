@@ -133,7 +133,7 @@ chunks/_astro_assets.mjs:
     brotli: 0
   \0virtual:astro:assets/fonts/runtime/font-file-url-resolver:
     rendered: 334
-    brotli: 196
+    brotli: 195
   \0virtual:astro:logger:
     rendered: 46
     brotli: 50

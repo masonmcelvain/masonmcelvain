@@ -1,8 +1,11 @@
 ---
 import Tag from "./Tag.astro";
-import { heading } from "../styles";
+import { GUTTER, heading } from "../styles";
 ---
 
-<Tag as="h2" style={{ ...heading, fontSize: "24px", margin: "32px 0 12px" }}>
+<Tag
+   as="h2"
+   style={{ ...heading, fontSize: "24px", margin: `32px ${GUTTER}px 12px` }}
+>
    <slot />
 </Tag>

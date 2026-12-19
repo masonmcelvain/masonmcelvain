@@ -29,9 +29,7 @@ const hasSuffix = Astro.slots.has("caption-suffix");
             src={emailImageUrl(src)}
             alt={alt ?? caption ?? ""}
             width={width}
-            class={
-               capOnMobile ? "fit-viewport fit-viewport-mobile" : "fit-viewport"
-            }
+            class={capOnMobile ? "full-bleed full-bleed-capped" : "full-bleed"}
             style={{
                width: "100%",
                maxWidth: `${width}px`,
@@ -47,9 +45,7 @@ const hasSuffix = Astro.slots.has("caption-suffix");
          src={emailImageUrl(src)}
          alt={alt ?? caption ?? ""}
          width={width}
-         class={
-            capOnMobile ? "fit-viewport fit-viewport-mobile" : "fit-viewport"
-         }
+         class={capOnMobile ? "full-bleed full-bleed-capped" : "full-bleed"}
          style={{
             width: "100%",
             maxWidth: `${width}px`,

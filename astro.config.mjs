@@ -9,12 +9,32 @@ import {
    fontProviders,
    sharpImageService,
 } from "astro/config";
+import { visualizer } from "rollup-plugin-visualizer";
 
 // Unicode range of Fontsource's latin subset, the only one served. The site's
 // text is English; the rest (emoji, arrows) is outside every subset and comes
 // from system fonts anyway. With one file per font, preloading is exact.
 const LATIN =
    "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
+
+/**
+ * A bundle report for one Vite environment ("client" for browser JS, "ssr" for
+ * the Worker), written to .tmp/stats/ for bin/stats.mts to normalize. Only
+ * `pnpm stats` turns these on, since Brotli-compressing every module adds
+ * seconds to each build.
+ * @param {"client" | "ssr"} environment
+ */
+function bundleReport(environment) {
+   return {
+      ...visualizer({
+         filename: `.tmp/stats/${environment}.yml`,
+         template: "list",
+         brotliSize: true,
+      }),
+      /** @param {{ name: string }} env */
+      applyToEnvironment: (env) => env.name === environment,
+   };
+}
 
 /**
  * The latin file of a Fontsource package, as a local font variant. `src` takes
@@ -103,7 +123,12 @@ export default defineConfig({
       },
    ],
    vite: {
-      plugins: [tailwindcss()],
+      plugins: [
+         tailwindcss(),
+         ...(process.env.ANALYZE === "1"
+            ? [bundleReport("client"), bundleReport("ssr")]
+            : []),
+      ],
    },
    image: {
       // Encoder defaults for every image that sets no `quality`. AVIF q60

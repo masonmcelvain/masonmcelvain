@@ -4,3 +4,4 @@ dist
 .cloudflare
 pnpm-lock.yaml
 public
+stats

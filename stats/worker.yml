@@ -463,11 +463,11 @@ chunks/server.mjs:
     rendered: 222
     brotli: 179
   /node_modules/astro/dist/actions/runtime/client.js:
-    rendered: 5794
-    brotli: 2017
+    rendered: 5813
+    brotli: 2047
   /node_modules/astro/dist/actions/runtime/server.js:
-    rendered: 12356
-    brotli: 3316
+    rendered: 12355
+    brotli: 3314
   /node_modules/astro/dist/actions/utils.js:
     rendered: 689
     brotli: 328

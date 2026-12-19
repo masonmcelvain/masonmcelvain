@@ -189,8 +189,8 @@ chunks/entrypoint.mjs:
     rendered: 7504
     brotli: 1916
   /node_modules/resend/dist/index.mjs:
-    rendered: 58342
-    brotli: 8493
+    rendered: 58473
+    brotli: 8506
   /node_modules/standardwebhooks/dist/index.js:
     rendered: 4026
     brotli: 1201

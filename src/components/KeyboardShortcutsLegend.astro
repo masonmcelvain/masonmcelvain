@@ -7,15 +7,17 @@ const shortcuts = [
 ];
 ---
 
-<!-- Shown by the script below once the page is tall enough to scroll. -->
-<button
-   type="button"
+<!-- Shown by the script below once the page is tall enough to scroll. The
+     dismiss button is an empty overlay rather than a wrapper: a button around
+     the list would be invalid HTML, and its label would have to include the
+     visible keys (WCAG 2.5.3, Label in Name). -->
+<aside
    id="keyboard-shortcuts-legend"
+   aria-label="Keyboard shortcuts"
    hidden
-   class="fixed top-1/2 right-6 z-50 hidden -translate-y-1/2 cursor-pointer lg:block"
-   aria-label="Dismiss keyboard shortcuts"
+   class="fixed top-1/2 right-6 z-50 hidden -translate-y-1/2 lg:block"
 >
-   <div class="border-border bg-surface-elevated/90 rounded-lg border px-4 py-3 shadow-lg backdrop-blur-sm">
+   <div class="border-border bg-surface-elevated/90 relative rounded-lg border px-4 py-3 shadow-lg backdrop-blur-sm">
       <ul class="space-y-2 text-sm">
          {shortcuts.map(({ key, label }) => (
             <li class="flex items-center gap-3">
@@ -26,8 +28,14 @@ const shortcuts = [
             </li>
          ))}
       </ul>
+      <button
+         type="button"
+         id="keyboard-shortcuts-dismiss"
+         aria-label="Dismiss keyboard shortcuts"
+         class="absolute inset-0 cursor-pointer rounded-lg"
+      ></button>
    </div>
-</button>
+</aside>
 
 <script>
    const SCROLL_AMOUNT = 150;
@@ -44,10 +52,12 @@ const shortcuts = [
       legend.hidden = dismissed || !scrollable;
    }
 
-   legend.addEventListener("click", () => {
-      dismissed = true;
-      updateVisibility();
-   });
+   document
+      .getElementById("keyboard-shortcuts-dismiss")!
+      .addEventListener("click", () => {
+         dismissed = true;
+         updateVisibility();
+      });
    updateVisibility();
    window.addEventListener("resize", updateVisibility);
    // Lazy images and islands change the page height after load.

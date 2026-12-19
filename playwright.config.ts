@@ -3,7 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = 4321;
 
 // Browser smoke tests for the site's hand-written scripts (newsletter form,
-// keyboard shortcuts, table of contents, carousel). They run against
+// keyboard shortcuts, table of contents, carousel), plus accessibility and
+// SEO audits of every page in the sitemap (audit.spec.ts). They run against
 // `astro preview`, which serves the production build in workerd, so run
 // `pnpm build` first.
 export default defineConfig({

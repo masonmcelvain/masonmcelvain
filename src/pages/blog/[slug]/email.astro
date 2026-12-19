@@ -41,10 +41,15 @@ const nestedText = ["li", "blockquote"]
    )
    .join(", ");
 
+// The Shift+Scroll hint is for mouse users. Gmail drops hover queries, so
+// there it shows on any wide screen.
 const styles = `
    ${nestedText} { margin-left: 0 !important; margin-right: 0 !important; }
    @media (min-width: 600px) {
-      .carousel-hint-desktop { display: block !important; }
+      .carousel-mouse-hint { display: block !important; }
+   }
+   @media (min-width: 600px) and (hover: none) {
+      .carousel-mouse-hint { display: none !important; }
    }
    @media (max-width: 599px) {
       .full-bleed { max-width: 100% !important; }

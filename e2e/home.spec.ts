@@ -22,4 +22,15 @@ test.describe("on a phone", () => {
          await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBe(390);
    });
+
+   test("collage photos are 2px apart", async ({ page }) => {
+      await page.goto("/");
+      const photos = page.locator("main label:has(picture)");
+      await photos.nth(1).scrollIntoViewIfNeeded();
+      const [first, second] = await Promise.all([
+         photos.nth(0).boundingBox(),
+         photos.nth(1).boundingBox(),
+      ]);
+      expect(second!.y - (first!.y + first!.height)).toBeCloseTo(2, 0);
+   });
 });

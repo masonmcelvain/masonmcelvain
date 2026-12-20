@@ -25,5 +25,5 @@ What browsers download.
 
 ## Worker
 
-**236.22 kB** Brotli, 807.65 kB rendered, in 13 chunks.
+**236.23 kB** Brotli, 807.78 kB rendered, in 13 chunks.
 worker.yml has the sizes per chunk and module.

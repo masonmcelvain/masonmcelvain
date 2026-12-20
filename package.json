@@ -43,7 +43,7 @@
       "embla-carousel": "8.6.0",
       "github-slugger": "2.0.0",
       "html-to-text": "10.0.1",
-      "resend": "6.42.0",
+      "resend": "6.44.0",
       "tailwind-merge": "3.7.3"
    },
    "devDependencies": {

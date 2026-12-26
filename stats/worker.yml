@@ -13,13 +13,13 @@ chunks/_astro_assets.mjs:
     brotli: 159
   /node_modules/astro/components/Picture.astro:
     rendered: 221
-    brotli: 161
+    brotli: 160
   /node_modules/astro/dist/assets/fonts/core/create-get-font-file-url.js:
     rendered: 615
-    brotli: 330
+    brotli: 332
   /node_modules/astro/dist/assets/fonts/infra/ssr-runtime-font-file-url-resolver.js:
     rendered: 691
-    brotli: 383
+    brotli: 382
   /node_modules/astro/dist/assets/fonts/runtime.js:
     rendered: 267
     brotli: 193
@@ -55,58 +55,58 @@ chunks/_astro_assets.mjs:
     brotli: 0
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/bmp.js:
     rendered: 383
-    brotli: 260
+    brotli: 259
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/cur.js:
     rendered: 499
-    brotli: 285
+    brotli: 284
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/dds.js:
     rendered: 376
-    brotli: 242
+    brotli: 243
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/gif.js:
     rendered: 409
-    brotli: 262
+    brotli: 261
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/heif.js:
     rendered: 2513
-    brotli: 836
+    brotli: 831
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/icns.js:
     rendered: 2606
     brotli: 900
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/ico.js:
     rendered: 2402
-    brotli: 827
+    brotli: 826
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/index.js:
     rendered: 619
-    brotli: 349
+    brotli: 355
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/j2c.js:
     rendered: 376
     brotli: 238
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/jp2.js:
     rendered: 826
-    brotli: 415
+    brotli: 420
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/jpg.js:
     rendered: 2435
-    brotli: 876
+    brotli: 875
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/jxl-stream.js:
     rendered: 1139
-    brotli: 481
+    brotli: 496
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/jxl.js:
     rendered: 1946
-    brotli: 699
+    brotli: 697
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/ktx.js:
     rendered: 571
-    brotli: 341
+    brotli: 335
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/png.js:
     rendered: 893
-    brotli: 395
+    brotli: 394
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/pnm.js:
     rendered: 1470
-    brotli: 585
+    brotli: 583
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/psd.js:
     rendered: 376
     brotli: 252
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/svg.js:
     rendered: 2160
-    brotli: 804
+    brotli: 803
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/tga.js:
     rendered: 421
     brotli: 245
@@ -115,13 +115,13 @@ chunks/_astro_assets.mjs:
     brotli: 1071
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/utils.js:
     rendered: 2428
-    brotli: 749
+    brotli: 748
   /node_modules/astro/dist/assets/utils/vendor/image-size/types/webp.js:
     rendered: 1545
-    brotli: 584
+    brotli: 582
   /node_modules/astro/dist/assets/utils/vendor/image-size/utils/bit-reader.js:
     rendered: 1350
-    brotli: 546
+    brotli: 542
   /node_modules/astro/dist/runtime/compiler/index.js:
     rendered: 0
     brotli: 0
@@ -151,10 +151,10 @@ chunks/entrypoint.mjs:
     brotli: 1505
   /node_modules/astro/dist/actions/runtime/entrypoints/server.js:
     rendered: 671
-    brotli: 398
+    brotli: 394
   /node_modules/astro/dist/env/validators.js:
     rendered: 2959
-    brotli: 849
+    brotli: 848
   /node_modules/fast-sha256/sha256.js:
     rendered: 10370
     brotli: 2642
@@ -189,8 +189,8 @@ chunks/entrypoint.mjs:
     rendered: 7504
     brotli: 1916
   /node_modules/resend/dist/index.mjs:
-    rendered: 58473
-    brotli: 8506
+    rendered: 61441
+    brotli: 8974
   /node_modules/standardwebhooks/dist/index.js:
     rendered: 4026
     brotli: 1201
@@ -242,13 +242,13 @@ chunks/entrypoint.mjs:
 chunks/image-passthrough-endpoint.mjs:
   /node_modules/@astrojs/cloudflare/dist/entrypoints/image-passthrough-endpoint.js:
     rendered: 1962
-    brotli: 738
+    brotli: 739
   /node_modules/@astrojs/cloudflare/dist/utils/etag.js:
     rendered: 1062
-    brotli: 448
+    brotli: 449
   /node_modules/astro/dist/assets/utils/redirectValidation.js:
     rendered: 1965
-    brotli: 768
+    brotli: 767
   \0virtual:astro:page:node_modules/@astrojs/cloudflare/dist/entrypoints/image-passthrough-endpoint@_@js:
     rendered: 299
     brotli: 183
@@ -411,13 +411,13 @@ chunks/remote.mjs:
     brotli: 0
   /node_modules/astro/dist/core/logger/core.js:
     rendered: 4325
-    brotli: 1204
+    brotli: 1202
   /node_modules/astro/dist/core/logger/impls/console.js:
     rendered: 685
-    brotli: 355
+    brotli: 356
   /node_modules/astro/dist/core/logger/public.js:
     rendered: 872
-    brotli: 364
+    brotli: 365
   /node_modules/clsx/dist/clsx.mjs:
     rendered: 541
     brotli: 258
@@ -435,17 +435,17 @@ chunks/rolldown-runtime.mjs:
 chunks/route.mjs:
   /node_modules/astro/dist/actions/runtime/entrypoints/route.js:
     rendered: 745
-    brotli: 380
+    brotli: 388
   \0virtual:astro:page:node_modules/astro/dist/actions/runtime/entrypoints/route@_@js:
     rendered: 251
-    brotli: 182
+    brotli: 181
 chunks/runtime.mjs:
   /node_modules/astro/dist/env/errors.js:
     rendered: 554
     brotli: 305
   /node_modules/astro/dist/env/runtime.js:
     rendered: 641
-    brotli: 337
+    brotli: 336
 chunks/server.mjs:
   /node_modules/@astrojs/internal-helpers/dist/object.js:
     rendered: 353
@@ -455,16 +455,16 @@ chunks/server.mjs:
     brotli: 805
   /node_modules/astro/dist/actions/consts.js:
     rendered: 324
-    brotli: 224
+    brotli: 223
   /node_modules/astro/dist/actions/load.js:
     rendered: 1967
-    brotli: 723
+    brotli: 722
   /node_modules/astro/dist/actions/noop-actions.js:
     rendered: 222
-    brotli: 179
+    brotli: 187
   /node_modules/astro/dist/actions/runtime/client.js:
     rendered: 5767
-    brotli: 2002
+    brotli: 2001
   /node_modules/astro/dist/actions/runtime/server.js:
     rendered: 12329
     brotli: 3308
@@ -479,49 +479,49 @@ chunks/server.mjs:
     brotli: 0
   /node_modules/astro/dist/core/app/manifest.js:
     rendered: 5886
-    brotli: 1656
+    brotli: 1655
   /node_modules/astro/dist/core/app/origin-check.js:
     rendered: 2228
-    brotli: 816
+    brotli: 817
   /node_modules/astro/dist/core/app/prepare-response.js:
     rendered: 701
-    brotli: 368
+    brotli: 367
   /node_modules/astro/dist/core/app/render-options.js:
     rendered: 1009
-    brotli: 425
+    brotli: 426
   /node_modules/astro/dist/core/app/validate-headers.js:
     rendered: 5704
-    brotli: 1719
+    brotli: 1721
   /node_modules/astro/dist/core/build/util.js:
     rendered: 547
-    brotli: 274
+    brotli: 273
   /node_modules/astro/dist/core/cache/handler.js:
     rendered: 3226
     brotli: 1103
   /node_modules/astro/dist/core/cache/provider.js:
     rendered: 592
-    brotli: 297
+    brotli: 299
   /node_modules/astro/dist/core/cache/runtime/cache.js:
     rendered: 2724
-    brotli: 924
+    brotli: 923
   /node_modules/astro/dist/core/cache/runtime/noop.js:
     rendered: 1378
-    brotli: 604
+    brotli: 603
   /node_modules/astro/dist/core/cache/runtime/route-matching.js:
     rendered: 1275
-    brotli: 575
+    brotli: 573
   /node_modules/astro/dist/core/cache/runtime/utils.js:
     rendered: 1074
-    brotli: 462
+    brotli: 491
   /node_modules/astro/dist/core/constants.js:
     rendered: 2618
-    brotli: 996
+    brotli: 994
   /node_modules/astro/dist/core/cookies/cookies.js:
     rendered: 5946
-    brotli: 1832
+    brotli: 1828
   /node_modules/astro/dist/core/cookies/response.js:
     rendered: 707
-    brotli: 319
+    brotli: 318
   /node_modules/astro/dist/core/csp/runtime.js:
     rendered: 1310
     brotli: 517
@@ -530,70 +530,70 @@ chunks/server.mjs:
     brotli: 310
   /node_modules/astro/dist/core/environment/production.js:
     rendered: 3453
-    brotli: 1231
+    brotli: 1230
   /node_modules/astro/dist/core/errors/build-handler.js:
     rendered: 871
-    brotli: 402
+    brotli: 426
   /node_modules/astro/dist/core/errors/default-handler.js:
     rendered: 5517
-    brotli: 1457
+    brotli: 1472
   /node_modules/astro/dist/core/errors/dev-handler.js:
     rendered: 2639
     brotli: 897
   /node_modules/astro/dist/core/errors/handler.js:
     rendered: 2558
-    brotli: 957
+    brotli: 960
   /node_modules/astro/dist/core/fetch/features.js:
     rendered: 1342
-    brotli: 612
+    brotli: 610
   /node_modules/astro/dist/core/fetch/fetch-state.js:
-    rendered: 31958
-    brotli: 8344
+    rendered: 32399
+    brotli: 8481
   /node_modules/astro/dist/core/i18n/domain.js:
     rendered: 2753
-    brotli: 1001
+    brotli: 999
   /node_modules/astro/dist/core/i18n/handler.js:
     rendered: 4915
-    brotli: 1639
+    brotli: 1641
   /node_modules/astro/dist/core/logger/manifest-logger.js:
     rendered: 1890
-    brotli: 781
+    brotli: 779
   /node_modules/astro/dist/core/manifest/ambient.js:
     rendered: 592
     brotli: 315
   /node_modules/astro/dist/core/manifest/derived.js:
     rendered: 404
-    brotli: 253
+    brotli: 246
   /node_modules/astro/dist/core/manifest/memo.js:
     rendered: 1592
     brotli: 567
   /node_modules/astro/dist/core/middleware/astro-middleware.js:
     rendered: 1669
-    brotli: 720
+    brotli: 724
   /node_modules/astro/dist/core/middleware/callMiddleware.js:
     rendered: 2638
-    brotli: 898
+    brotli: 899
   /node_modules/astro/dist/core/middleware/defineMiddleware.js:
     rendered: 241
-    brotli: 171
+    brotli: 172
   /node_modules/astro/dist/core/middleware/index.js:
     rendered: 0
     brotli: 0
   /node_modules/astro/dist/core/middleware/load.js:
     rendered: 965
-    brotli: 485
+    brotli: 483
   /node_modules/astro/dist/core/middleware/noop-middleware.js:
     rendered: 268
-    brotli: 205
+    brotli: 197
   /node_modules/astro/dist/core/middleware/sequence.js:
     rendered: 2536
     brotli: 900
   /node_modules/astro/dist/core/output-filename.js:
     rendered: 675
-    brotli: 315
+    brotli: 314
   /node_modules/astro/dist/core/pages/handler.js:
     rendered: 2096
-    brotli: 841
+    brotli: 840
   /node_modules/astro/dist/core/redirects/component.js:
     rendered: 413
     brotli: 254
@@ -602,109 +602,109 @@ chunks/server.mjs:
     brotli: 0
   /node_modules/astro/dist/core/render/paginate.js:
     rendered: 2622
-    brotli: 876
+    brotli: 877
   /node_modules/astro/dist/core/render/params-and-props.js:
     rendered: 3410
     brotli: 1203
   /node_modules/astro/dist/core/render/route-cache.js:
     rendered: 3969
-    brotli: 1352
+    brotli: 1353
   /node_modules/astro/dist/core/render/ssr-element.js:
     rendered: 2294
     brotli: 770
   /node_modules/astro/dist/core/request-body.js:
     rendered: 1719
-    brotli: 692
+    brotli: 691
   /node_modules/astro/dist/core/request.js:
     rendered: 1739
     brotli: 746
   /node_modules/astro/dist/core/rewrites/handler.js:
     rendered: 2602
-    brotli: 979
+    brotli: 977
   /node_modules/astro/dist/core/routing/astro-designed-error-pages.js:
     rendered: 363
-    brotli: 226
+    brotli: 225
   /node_modules/astro/dist/core/routing/default.js:
     rendered: 938
-    brotli: 408
+    brotli: 406
   /node_modules/astro/dist/core/routing/generator.js:
     rendered: 1656
-    brotli: 653
+    brotli: 652
   /node_modules/astro/dist/core/routing/helpers.js:
     rendered: 2807
     brotli: 977
   /node_modules/astro/dist/core/routing/internal/astro-designed-error-pages.js:
     rendered: 859
-    brotli: 445
+    brotli: 444
   /node_modules/astro/dist/core/routing/internal/validation.js:
     rendered: 601
-    brotli: 329
+    brotli: 331
   /node_modules/astro/dist/core/routing/match.js:
     rendered: 1406
-    brotli: 510
+    brotli: 516
   /node_modules/astro/dist/core/routing/params.js:
     rendered: 779
     brotli: 398
   /node_modules/astro/dist/core/routing/parts.js:
     rendered: 777
-    brotli: 439
+    brotli: 438
   /node_modules/astro/dist/core/routing/pattern.js:
     rendered: 1120
     brotli: 487
   /node_modules/astro/dist/core/routing/priority.js:
     rendered: 2989
-    brotli: 901
+    brotli: 897
   /node_modules/astro/dist/core/routing/rewrite-validate.js:
     rendered: 1042
-    brotli: 504
+    brotli: 519
   /node_modules/astro/dist/core/routing/rewrite.js:
     rendered: 5259
-    brotli: 1563
+    brotli: 1562
   /node_modules/astro/dist/core/routing/route-table.js:
     rendered: 2168
-    brotli: 843
+    brotli: 842
   /node_modules/astro/dist/core/routing/router.js:
     rendered: 4786
-    brotli: 1278
+    brotli: 1274
   /node_modules/astro/dist/core/routing/validation.js:
     rendered: 1345
     brotli: 506
   /node_modules/astro/dist/core/server-islands/endpoint.js:
     rendered: 4011
-    brotli: 1279
+    brotli: 1278
   /node_modules/astro/dist/core/server-islands/mappings.js:
     rendered: 558
-    brotli: 289
+    brotli: 288
   /node_modules/astro/dist/core/session/provider-disabled.js:
     rendered: 286
-    brotli: 193
+    brotli: 191
   /node_modules/astro/dist/core/util/normalized-url.js:
     rendered: 1187
-    brotli: 494
+    brotli: 492
   /node_modules/astro/dist/core/util/pathname.js:
     rendered: 2331
     brotli: 945
   /node_modules/astro/dist/i18n/error-routes.js:
     rendered: 977
-    brotli: 436
+    brotli: 433
   /node_modules/astro/dist/i18n/fallback.js:
     rendered: 1549
-    brotli: 615
+    brotli: 593
   /node_modules/astro/dist/i18n/index.js:
     rendered: 461
-    brotli: 258
+    brotli: 257
   /node_modules/astro/dist/i18n/middleware.js:
     rendered: 0
     brotli: 0
   /node_modules/astro/dist/i18n/path.js:
     rendered: 920
-    brotli: 420
+    brotli: 408
   /node_modules/astro/dist/i18n/router.js:
     rendered: 4519
     brotli: 1120
   /node_modules/astro/dist/i18n/utils.js:
     rendered: 5049
-    brotli: 1357
+    brotli: 1355
   /node_modules/astro/dist/runtime/server/endpoint.js:
     rendered: 1835
     brotli: 804
@@ -713,7 +713,7 @@ chunks/server.mjs:
     brotli: 0
   /node_modules/astro/dist/template/4xx.js:
     rendered: 4644
-    brotli: 1571
+    brotli: 1570
   /node_modules/cookie/dist/index.js:
     rendered: 7290
     brotli: 2250
@@ -770,29 +770,29 @@ chunks/server.mjs:
     brotli: 256
   \0virtual:astro:pages:
     rendered: 628
-    brotli: 322
+    brotli: 327
   \0virtual:astro:renderers:
     rendered: 49
     brotli: 46
   \0virtual:astro:routes:
     rendered: 2109
-    brotli: 601
+    brotli: 606
 entry.mjs:
   /node_modules/@astrojs/cloudflare/dist/entrypoints/server.js:
     rendered: 243
     brotli: 158
   /node_modules/@astrojs/cloudflare/dist/utils/cf-helpers.js:
     rendered: 2325
-    brotli: 864
+    brotli: 851
   /node_modules/@astrojs/cloudflare/dist/utils/cf.js:
     rendered: 817
-    brotli: 434
+    brotli: 412
   /node_modules/@astrojs/cloudflare/dist/utils/env.js:
     rendered: 398
-    brotli: 235
+    brotli: 237
   /node_modules/@astrojs/cloudflare/dist/utils/handler.js:
     rendered: 1208
-    brotli: 516
+    brotli: 521
   /node_modules/@astrojs/cloudflare/dist/utils/image-binding-transform.js:
     rendered: 0
     brotli: 0
@@ -801,28 +801,28 @@ entry.mjs:
     brotli: 0
   /node_modules/@astrojs/cloudflare/dist/utils/response.js:
     rendered: 855
-    brotli: 373
+    brotli: 370
   /node_modules/@astrojs/internal-helpers/dist/request.js:
     rendered: 1119
     brotli: 531
   /node_modules/astro/dist/actions/handler.js:
     rendered: 2403
-    brotli: 909
+    brotli: 908
   /node_modules/astro/dist/core/app/app.js:
     rendered: 267
-    brotli: 200
+    brotli: 195
   /node_modules/astro/dist/core/app/base.js:
     rendered: 10753
-    brotli: 3193
+    brotli: 3192
   /node_modules/astro/dist/core/app/entrypoints/index.js:
     rendered: 0
     brotli: 0
   /node_modules/astro/dist/core/app/entrypoints/virtual/index.js:
     rendered: 226
-    brotli: 167
+    brotli: 165
   /node_modules/astro/dist/core/app/entrypoints/virtual/prod.js:
     rendered: 355
-    brotli: 246
+    brotli: 244
   /node_modules/astro/dist/core/app/prerender.js:
     rendered: 0
     brotli: 0
@@ -831,25 +831,25 @@ entry.mjs:
     brotli: 456
   /node_modules/astro/dist/core/fetch/default-handler.js:
     rendered: 1069
-    brotli: 505
+    brotli: 504
   /node_modules/astro/dist/core/redirects/render.js:
     rendered: 2429
-    brotli: 843
+    brotli: 865
   /node_modules/astro/dist/core/routing/3xx.js:
     rendered: 772
-    brotli: 381
+    brotli: 379
   /node_modules/astro/dist/core/routing/handler.js:
     rendered: 5954
-    brotli: 1870
+    brotli: 1869
   /node_modules/astro/dist/core/routing/invalid-encoding.js:
     rendered: 759
-    brotli: 399
+    brotli: 387
   /node_modules/astro/dist/core/routing/match-request.js:
     rendered: 1790
     brotli: 719
   /node_modules/astro/dist/core/routing/redirect-page.js:
     rendered: 2012
-    brotli: 791
+    brotli: 790
   /node_modules/astro/dist/core/routing/trailing-slash-handler.js:
     rendered: 1804
     brotli: 670

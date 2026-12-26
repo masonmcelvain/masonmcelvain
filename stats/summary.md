@@ -13,17 +13,17 @@ What browsers download.
 | Chunk | Brotli | Rendered |
 | --- | ---: | ---: |
 | client.js | 0.06 kB | 0.07 kB |
-| EmailSubscription.astro script | 6.39 kB | 18.72 kB |
+| EmailSubscription.astro script | 6.40 kB | 18.72 kB |
 | embla-carousel.esm.js | 9.55 kB | 43.13 kB |
 | ImageCarousel.astro script | 2.48 kB | 7.46 kB |
 | KeyboardShortcutsLegend.astro script | 0.71 kB | 2.29 kB |
-| page.js | 1.45 kB | 5.09 kB |
+| page.js | 1.46 kB | 5.10 kB |
 | TableOfContents.astro script | 0.62 kB | 1.57 kB |
 | touch.js | 0.38 kB | 0.73 kB |
 | VideoWithCaption.astro script | 0.58 kB | 1.90 kB |
-| **Total** | **22.22 kB** | **80.96 kB** |
+| **Total** | **22.25 kB** | **80.97 kB** |
 
 ## Worker
 
-**236.23 kB** Brotli, 807.78 kB rendered, in 13 chunks.
+**236.82 kB** Brotli, 811.19 kB rendered, in 13 chunks.
 worker.yml has the sizes per chunk and module.

@@ -8,13 +8,13 @@ _astro/EmailSubscription.astro_astro_type_script_index_0_lang.js:
     brotli: 124
   /node_modules/astro/dist/actions/consts.js:
     rendered: 270
-    brotli: 199
+    brotli: 200
   /node_modules/astro/dist/actions/runtime/client.js:
     rendered: 5045
-    brotli: 1749
+    brotli: 1766
   /node_modules/astro/dist/actions/runtime/entrypoints/client.js:
     rendered: 1521
-    brotli: 644
+    brotli: 643
   /node_modules/devalue/src/base64.js:
     rendered: 703
     brotli: 289
@@ -53,8 +53,8 @@ _astro/KeyboardShortcutsLegend.astro_astro_type_script_index_0_lang.js:
     brotli: 715
 _astro/page.js:
   /node_modules/astro/dist/prefetch/index.js:
-    rendered: 5055
-    brotli: 1412
+    rendered: 5067
+    brotli: 1423
   astro:scripts/page.js:
     rendered: 33
     brotli: 36

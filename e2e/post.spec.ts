@@ -124,10 +124,47 @@ test("carousel buttons and dots change the slide, looping at the ends", async ({
    await expect.poll(selected).toBe(count - 1);
 });
 
-test("carousels load Embla where there's a mouse", async ({ page }) => {
-   const embla = page.waitForRequest(/embla-carousel/);
+test("quick clicks on a carousel arrow each move a slide", async ({ page }) => {
    await page.goto(POST);
-   await embla;
+   const carousel = page.locator("image-carousel").nth(1);
+   await carousel.scrollIntoViewIfNeeded();
+   const dots = carousel.getByRole("button", { name: /^Go to slide/ });
+   // Click twice in one task, before the first scroll can get anywhere.
+   await carousel
+      .getByRole("button", { name: "Next slide" })
+      .evaluate((button: HTMLButtonElement) => {
+         button.click();
+         button.click();
+      });
+   await expect(dots.nth(2)).toHaveAttribute("aria-current", "true");
+   await expect
+      .poll(() =>
+         carousel
+            .locator("[data-viewport]")
+            .evaluate((el) => el.scrollLeft / el.clientWidth),
+      )
+      .toBe(2);
+});
+
+test("carousels scroll sideways with a trackpad", async ({ page }) => {
+   await page.goto(POST);
+   const carousel = page.locator("image-carousel").nth(1);
+   await carousel.scrollIntoViewIfNeeded();
+   await carousel.locator("[data-viewport]").hover();
+   await page.mouse.wheel(600, 0);
+   await expect(
+      carousel.getByRole("button", { name: "Go to slide 2" }),
+   ).toHaveAttribute("aria-current", "true");
+});
+
+test("carousels scroll with the arrow keys", async ({ page }) => {
+   await page.goto(POST);
+   const carousel = page.locator("image-carousel").nth(1);
+   await carousel.getByRole("group", { name: "Photos" }).focus();
+   await page.keyboard.press("ArrowRight");
+   await expect(
+      carousel.getByRole("button", { name: "Go to slide 2" }),
+   ).toHaveAttribute("aria-current", "true");
 });
 
 test.describe("on a phone", () => {
@@ -178,8 +215,6 @@ test.describe("on a phone", () => {
    test("carousels scroll natively and keep the dots in step", async ({
       page,
    }) => {
-      const requests: string[] = [];
-      page.on("request", (request) => requests.push(request.url()));
       await page.goto(POST);
       const carousel = page.locator("image-carousel").nth(1);
       await carousel.scrollIntoViewIfNeeded();
@@ -196,7 +231,6 @@ test.describe("on a phone", () => {
       await expect
          .poll(() => viewport.evaluate((el) => el.scrollLeft / el.clientWidth))
          .toBe(3);
-      expect(requests.filter((url) => url.includes("embla"))).toEqual([]);
    });
 
    test("videos play without controls until tapped", async ({ page }) => {

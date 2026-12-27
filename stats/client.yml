@@ -36,21 +36,18 @@ _astro/EmailSubscription.astro_astro_type_script_index_0_lang.js:
   \0astro:actions:
     rendered: 0
     brotli: 0
-_astro/embla-carousel.esm.js:
-  /node_modules/embla-carousel/esm/embla-carousel.esm.js:
-    rendered: 43132
-    brotli: 9552
 _astro/ImageCarousel.astro_astro_type_script_index_0_lang.js:
   /src/components/mdx/ImageCarousel.astro?astro&type=script&index=0&lang.ts:
-    rendered: 3705
-    brotli: 1254
-  \0vite/preload-helper.js:
-    rendered: 3755
-    brotli: 1227
+    rendered: 2868
+    brotli: 993
 _astro/KeyboardShortcutsLegend.astro_astro_type_script_index_0_lang.js:
   /src/components/KeyboardShortcutsLegend.astro?astro&type=script&index=0&lang.ts:
     rendered: 2287
     brotli: 715
+_astro/near-viewport.js:
+  /src/lib/near-viewport.ts:
+    rendered: 632
+    brotli: 291
 _astro/page.js:
   /node_modules/astro/dist/prefetch/index.js:
     rendered: 5067
@@ -62,14 +59,10 @@ _astro/TableOfContents.astro_astro_type_script_index_0_lang.js:
   /src/components/TableOfContents.astro?astro&type=script&index=0&lang.ts:
     rendered: 1568
     brotli: 619
-_astro/touch.js:
-  /src/lib/near-viewport.ts:
-    rendered: 632
-    brotli: 291
-  /src/lib/touch.ts:
-    rendered: 100
-    brotli: 87
 _astro/VideoWithCaption.astro_astro_type_script_index_0_lang.js:
   /src/components/mdx/VideoWithCaption.astro?astro&type=script&index=0&lang.ts:
     rendered: 1901
     brotli: 581
+  /src/lib/touch.ts:
+    rendered: 100
+    brotli: 87

@@ -1,4 +1,4 @@
-/** Phones and tablets. Keep in step with the `touch` variant in global.css. */
+/** Phones and tablets. */
 export const isTouch = window.matchMedia(
    "(hover: none) and (pointer: coarse)",
 ).matches;

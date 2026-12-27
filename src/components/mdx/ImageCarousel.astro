@@ -45,16 +45,20 @@ const navButtonClass =
 <image-carousel class="block">
    <figure class="my-8">
       <div class="not-prose relative -mx-4 sm:mx-0">
-         <!-- Touch screens swipe with native scroll snapping, others with
-            Embla. -->
+         {/* Focusable, so the arrow keys can scroll it. */}
+         {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex */}
          <div
+            tabindex="0"
             data-viewport
-            class="touch:snap-x touch:snap-mandatory touch:overflow-x-auto touch:overscroll-x-contain touch:[scrollbar-width:none] touch:[&::-webkit-scrollbar]:hidden overflow-hidden"
+            role="group"
+            aria-label="Photos"
+            class="snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
          >
-            <div class="touch:touch-auto flex touch-pan-y touch-pinch-zoom items-center">
+            {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */}
+            <div class="flex items-center">
                {slides.map((img, index) => (
                   <div
-                     class="touch:snap-center touch:snap-always min-w-0 flex-[0_0_100%] sm:px-2"
+                     class="min-w-0 flex-[0_0_100%] snap-center snap-always sm:px-2"
                      data-caption={img.caption ?? ""}
                   >
                      <div
@@ -169,70 +173,9 @@ const navButtonClass =
 
 <script>
    import { onNearViewport } from "@/lib/near-viewport";
-   import { isTouch } from "@/lib/touch";
 
-   type Slider = {
-      /** Whether swiping past the last slide leads to the first. */
-      loops: boolean;
-      selected: () => number;
-      scrollTo: (index: number) => void;
-      /** Goes to the next or previous slide, wrapping at the ends. */
-      step: (by: 1 | -1) => void;
-      onSelect: (callback: () => void) => void;
-   };
-
-   // Imported on demand, so phones don't download it.
-   async function emblaSlider(viewport: HTMLElement): Promise<Slider> {
-      const { default: EmblaCarousel } = await import("embla-carousel");
-      const embla = EmblaCarousel(viewport, { loop: true });
-      return {
-         loops: true,
-         selected: () => embla.selectedScrollSnap(),
-         scrollTo: (index) => embla.scrollTo(index),
-         step: (by) => (by === 1 ? embla.scrollNext() : embla.scrollPrev()),
-         onSelect: (callback) => {
-            embla.on("select", callback).on("reInit", callback);
-         },
-      };
-   }
-
-   // Embla moves slides from JavaScript, which felt choppy on phones. Native
-   // scrolling runs off the main thread, but it can't loop.
-   function nativeSlider(viewport: HTMLElement, slides: HTMLElement[]): Slider {
-      let selected = 0;
-      const callbacks: (() => void)[] = [];
-      const observer = new IntersectionObserver(
-         (entries) => {
-            const entry = entries.findLast((e) => e.intersectionRatio >= 0.5);
-            if (!entry) return;
-            const index = slides.indexOf(entry.target as HTMLElement);
-            if (index === selected) return;
-            selected = index;
-            callbacks.forEach((callback) => callback());
-         },
-         { root: viewport, threshold: 0.5 },
-      );
-      slides.forEach((slide) => observer.observe(slide));
-      const reduceMotion = window.matchMedia(
-         "(prefers-reduced-motion: reduce)",
-      );
-      const scrollTo = (index: number) =>
-         viewport.scrollTo({
-            left: index * viewport.clientWidth,
-            behavior: reduceMotion.matches ? "instant" : "smooth",
-         });
-      return {
-         loops: false,
-         selected: () => selected,
-         scrollTo,
-         step: (by) =>
-            scrollTo((selected + by + slides.length) % slides.length),
-         onSelect: (callback) => {
-            callbacks.push(callback);
-         },
-      };
-   }
-
+   // CSS scroll snapping does the sliding. This adds the arrows and dots, and
+   // keeps them, the caption and preloading in step with the selected slide.
    class ImageCarousel extends HTMLElement {
       #cancelPreload?: () => void;
 
@@ -248,58 +191,59 @@ const navButtonClass =
          const dots = [
             ...this.querySelectorAll<HTMLButtonElement>("[data-dot]"),
          ];
-
-         // A click before the slider has loaded waits for it.
-         const ready = isTouch
-            ? Promise.resolve(nativeSlider(viewport, slides))
-            : emblaSlider(viewport);
-         this.querySelector("[data-prev]")!.addEventListener("click", () =>
-            ready.then((slider) => slider.step(-1)),
-         );
-         this.querySelector("[data-next]")!.addEventListener("click", () =>
-            ready.then((slider) => slider.step(1)),
-         );
-         dots.forEach((dot, index) =>
-            dot.addEventListener("click", () =>
-               ready.then((slider) => slider.scrollTo(index)),
-            ),
-         );
-         ready.then((slider) => {
-            if (this.isConnected) this.#follow(slider, slides, dots);
-         });
-      }
-
-      /** Keeps the dots, caption and preloading in step with the slider. */
-      #follow(
-         slider: Slider,
-         slides: HTMLElement[],
-         dots: HTMLButtonElement[],
-      ) {
+         const prev = this.querySelector<HTMLElement>("[data-prev]")!;
+         const next = this.querySelector<HTMLElement>("[data-next]")!;
          const caption = this.querySelector("[data-slide-caption]");
+         const reduceMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+         );
 
-         const onSelect = () => {
-            const selected = slider.selected();
-            dots.forEach((dot, index) => {
-               if (index === selected) dot.setAttribute("aria-current", "true");
-               else dot.removeAttribute("aria-current");
-               const mark = dot.firstElementChild!;
-               mark.classList.toggle("bg-foreground", index === selected);
-               mark.classList.toggle("bg-foreground/30", index !== selected);
+         let selected = 0;
+         // Where a click is still scrolling to, so that quick clicks on an
+         // arrow add up.
+         let target: number | undefined;
+         // Once someone is swiping, stay two slides ahead of them.
+         let reach = 1;
+         let nearViewport = false;
+
+         const scrollTo = (index: number, smooth = true) => {
+            target = index;
+            viewport.scrollTo({
+               left: index * viewport.clientWidth,
+               behavior: smooth && !reduceMotion.matches ? "smooth" : "instant",
             });
-            if (caption) {
-               caption.textContent = slides[selected]?.dataset.caption ?? "";
-            }
          };
+         const step = (by: 1 | -1) => {
+            const to = (target ?? selected) + by;
+            const wrapped = (to + slides.length) % slides.length;
+            // Wrapping jumps, rather than scrolling back past every slide.
+            scrollTo(wrapped, wrapped === to);
+         };
+         prev.addEventListener("click", () => step(-1));
+         next.addEventListener("click", () => step(1));
+         dots.forEach((dot, index) =>
+            dot.addEventListener("click", () => scrollTo(index)),
+         );
 
-         // Lazy loading can leave a slide blank until it's swiped into view, so
-         // load and decode the slides on either side ahead of time.
+         // Not every browser has the scrollend event.
+         let scrollEnd: ReturnType<typeof setTimeout> | undefined;
+         viewport.addEventListener(
+            "scroll",
+            () => {
+               clearTimeout(scrollEnd);
+               scrollEnd = setTimeout(() => (target = undefined), 150);
+            },
+            { passive: true },
+         );
+
+         // Lazy loading can leave a slide blank until it's scrolled into view,
+         // so load and decode the slides on either side ahead of time.
          const preloaded = new Set<HTMLImageElement>();
-         const preloadAround = (reach: number) => {
-            const selected = slider.selected();
+         const preload = () => {
+            // Only the arrows, hidden on small screens, wrap around.
+            const wraps = prev.checkVisibility();
             for (let i = selected - reach; i <= selected + reach; i++) {
-               const slide = slider.loops
-                  ? slides.at(i % slides.length)
-                  : slides[i];
+               const slide = wraps ? slides.at(i % slides.length) : slides[i];
                const img = slide?.querySelector("img");
                if (!img || preloaded.has(img)) continue;
                preloaded.add(img);
@@ -308,13 +252,37 @@ const navButtonClass =
             }
          };
          this.#cancelPreload = onNearViewport(this, () => {
-            preloadAround(1);
-            // Once someone is swiping, stay two ahead of them.
-            slider.onSelect(() => preloadAround(2));
+            nearViewport = true;
+            preload();
          });
 
-         slider.onSelect(onSelect);
-         onSelect();
+         const select = (index: number) => {
+            selected = index;
+            dots.forEach((dot, i) => {
+               if (i === selected) dot.setAttribute("aria-current", "true");
+               else dot.removeAttribute("aria-current");
+               const mark = dot.firstElementChild!;
+               mark.classList.toggle("bg-foreground", i === selected);
+               mark.classList.toggle("bg-foreground/30", i !== selected);
+            });
+            if (caption) {
+               caption.textContent = slides[selected]?.dataset.caption ?? "";
+            }
+            reach = 2;
+            if (nearViewport) preload();
+         };
+         const observer = new IntersectionObserver(
+            (entries) => {
+               const entry = entries.findLast(
+                  (e) => e.intersectionRatio >= 0.5,
+               );
+               if (!entry) return;
+               const index = slides.indexOf(entry.target as HTMLElement);
+               if (index !== selected) select(index);
+            },
+            { root: viewport, threshold: 0.5 },
+         );
+         slides.forEach((slide) => observer.observe(slide));
       }
    }
 

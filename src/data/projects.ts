@@ -1,7 +1,7 @@
-import CSAIComposite from "@/assets/images/csai-composite.png";
 import HopComposite from "@/assets/images/hop-composite.png";
 import HotPot from "@/assets/images/hotpot.jpg";
 import iFixitProTechToolkit from "@/assets/images/ifixit-pro-tech-toolkit.png";
+import NordicNaturals from "@/assets/images/nordic-naturals.avif";
 
 export type Project = {
    src: ImageMetadata;
@@ -24,6 +24,15 @@ const projects: Project[] = [
       gradientTo: "to-[#fbb03b]",
    },
    {
+      src: NordicNaturals,
+      alt: "The Nordic Standard: purity, absorption, potency, and freshness, over a sunlit beach",
+      title: "Nordic Naturals",
+      caption: "Where I currently work as an e-commerce web developer.",
+      href: "https://www.nordic.com/",
+      gradientFrom: "from-[#064e3b]",
+      gradientTo: "to-[#34b27b]",
+   },
+   {
       src: iFixitProTechToolkit,
       alt: "Workbench spotlighting an iFixit Pro Tech Toolkit.",
       title: "iFixit",
@@ -42,15 +51,6 @@ const projects: Project[] = [
       href: "https://www.usehop.app/",
       gradientFrom: "from-[#7928ca]",
       gradientTo: "to-[#ff0080]",
-   },
-   {
-      src: CSAIComposite,
-      alt: "Collage of CSAI Nimbus apps",
-      title: "CSAI",
-      caption: "The Cal Poly club where I sunk my roots into web development.",
-      href: "https://csaicalpoly.com/",
-      gradientFrom: "from-[#009245]",
-      gradientTo: "to-[#fced21]",
    },
 ];
 export default projects;

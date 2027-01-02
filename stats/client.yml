@@ -5,16 +5,16 @@ _astro/client.js:
 _astro/EmailSubscription.astro_astro_type_script_index_0_lang.js:
   /node_modules/@astrojs/internal-helpers/dist/path.js:
     rendered: 193
-    brotli: 124
+    brotli: 125
   /node_modules/astro/dist/actions/consts.js:
     rendered: 270
     brotli: 200
   /node_modules/astro/dist/actions/runtime/client.js:
     rendered: 5045
-    brotli: 1766
+    brotli: 1750
   /node_modules/astro/dist/actions/runtime/entrypoints/client.js:
     rendered: 1521
-    brotli: 643
+    brotli: 644
   /node_modules/devalue/src/base64.js:
     rendered: 703
     brotli: 289
@@ -51,7 +51,7 @@ _astro/near-viewport.js:
 _astro/page.js:
   /node_modules/astro/dist/prefetch/index.js:
     rendered: 5067
-    brotli: 1423
+    brotli: 1425
   astro:scripts/page.js:
     rendered: 33
     brotli: 36
